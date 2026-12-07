@@ -2,7 +2,7 @@ import { getLocale } from "next-intl/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { BUILT_IN_BRANDING } from "@/lib/branding";
-import { LOGO_VERSION } from "@/lib/logo.generated";
+import { KORRA_ICON_VERSION } from "@/lib/korra-logo";
 
 import RootLayout, { generateMetadata } from "./layout";
 
@@ -75,8 +75,8 @@ describe("generateMetadata", () => {
     const { icons } = await generateMetadata();
 
     expect(icons).toMatchObject({
-      icon: [{ url: `/icon?v=${LOGO_VERSION}` }],
-      apple: [{ url: `/apple-icon?v=${LOGO_VERSION}` }],
+      icon: [{ url: `/icon?v=${KORRA_ICON_VERSION}` }],
+      apple: [{ url: `/apple-icon?v=${KORRA_ICON_VERSION}` }],
     });
   });
 });

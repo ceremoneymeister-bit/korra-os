@@ -14,8 +14,8 @@ export function AgenticosAttribution({ visible = true }: { visible?: boolean }) 
   return (
     <footer className="bg-card/95 border-foreground/10 pointer-events-auto flex w-fit max-w-full shrink-0 items-center justify-between gap-3 rounded-2xl border p-2.5 shadow-lg backdrop-blur-md sm:gap-4 sm:p-3">
       <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
-        {/* Always the AgenticOS mark: a deployment may have its own branding. */}
-        {/* eslint-disable-next-line @next/next/no-img-element -- the canonical generated SVG, already shared with the sidebar and favicon */}
+        {/* The upstream credit uses its original mark. */}
+        {/* eslint-disable-next-line @next/next/no-img-element -- the generated upstream SVG data URI */}
         <img
           src={LOGO_DATA_URI}
           alt=""

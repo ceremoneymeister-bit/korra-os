@@ -16,14 +16,12 @@
 import { SidebarSearch } from "@/components/layout/sidebar-search";
 import { SidebarNav } from "@/components/layout/app-sidebar";
 import { SidebarShell } from "@/components/layout/sidebar-shell";
-import { BrandMark } from "@/components/branding/brand-mark";
+import { BrandIdentity } from "@/components/branding/brand-mark";
 import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle } from "@/components/ui";
-import { useBranding } from "@/components/branding/branding-provider";
 import { useEdgeSwipe } from "@/hooks/use-edge-swipe";
 import { useSidebarStore } from "@/stores";
 
 export function Sidebar() {
-  const { appName } = useBranding();
   const { isOpen, open, close } = useSidebarStore();
   useEdgeSwipe({ isOpen, open, close });
 
@@ -34,8 +32,7 @@ export function Sidebar() {
           {/* The mark beside the name, as the bar it slides over and the
               desktop column both draw it. */}
           <SheetTitle className="me-auto flex items-center gap-2 text-sm font-bold tracking-tight">
-            <BrandMark />
-            {appName}
+            <BrandIdentity />
           </SheetTitle>
           <SidebarSearch />
           <SheetClose onClick={close} />

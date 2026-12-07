@@ -1,8 +1,7 @@
 "use client";
 
 import { AuthPanel } from "@/components/auth/auth-panel";
-import { BrandMark } from "@/components/branding/brand-mark";
-import { useBranding } from "@/components/branding/branding-provider";
+import { BrandIdentity } from "@/components/branding/brand-mark";
 import { AuthServerSwitch } from "@/components/mobile/auth-server-switch";
 import { NativeChrome } from "@/components/mobile/native-chrome";
 import { useOnScreenKeyboard } from "@/hooks/use-on-screen-keyboard";
@@ -17,7 +16,6 @@ import { useShell } from "@/hooks/use-shell";
  * primary task: the panel is decoration and hidden from assistive technology.
  */
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
-  const { appName } = useBranding();
   const shell = useShell();
   useOnScreenKeyboard();
 
@@ -37,19 +35,14 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           {/* Not a link: the root redirects straight back here, so a brand mark
               that navigates would be a no-op. */}
           <span className="inline-flex items-center gap-2 text-sm font-semibold tracking-tight lg:hidden">
-            <BrandMark size={20} />
-            {appName}
+            <BrandIdentity size={20} />
           </span>
           <AuthServerSwitch />
         </header>
         <div className="flex flex-1 items-start justify-center px-6 pt-[clamp(1.25rem,8dvh,4rem)] pb-8 md:items-center md:px-10 md:pt-4 md:pb-14">
           <div className="w-full max-w-[22.5rem]">
-            <span
-              role="img"
-              aria-label={appName}
-              className="border-border bg-card mb-6 hidden size-10 items-center justify-center rounded-xl border shadow-xs lg:flex"
-            >
-              <BrandMark size={22} />
+            <span className="mb-6 hidden min-h-10 items-center gap-2 font-semibold lg:flex">
+              <BrandIdentity size={28} wordmarkWidth={184} />
             </span>
             {children}
           </div>

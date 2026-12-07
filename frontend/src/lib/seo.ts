@@ -62,7 +62,7 @@ export function siteOrigin(): string {
 }
 
 /** Map our locale codes → BCP-47 / Open Graph locale strings. */
-export const OG_LOCALE: Record<(typeof locales)[number], string> = {
+export const OG_LOCALE = {
   en: "en_US",
   pl: "pl_PL",
   de: "de_DE",
@@ -71,6 +71,7 @@ export const OG_LOCALE: Record<(typeof locales)[number], string> = {
   nl: "nl_NL",
   pt: "pt_BR",
   uk: "uk_UA",
+  ru: "ru_RU",
   vi: "vi_VN",
 };
 
