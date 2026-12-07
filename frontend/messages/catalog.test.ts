@@ -12,6 +12,7 @@ import fr from "./fr.json";
 import nl from "./nl.json";
 import pt from "./pt.json";
 import uk from "./uk.json";
+import ru from "./ru.json";
 import vi from "./vi.json";
 
 /**
@@ -167,6 +168,7 @@ describe.each([
   ["nl.json", nl],
   ["pt.json", pt],
   ["uk.json", uk],
+  ["ru.json", ru],
   ["vi.json", vi],
 ])("%s", (_name, catalog) => {
   const all = entries(catalog);
@@ -384,6 +386,7 @@ it.each([
   ["Dutch", nl],
   ["Portuguese", pt],
   ["Ukrainian", uk],
+  ["Russian", ru],
 ])(
   "%s preserves the arguments, rich-text links and selector values supplied by callers",
   (_language, catalog) => {
@@ -398,6 +401,15 @@ it.each([
     expect(mismatches).toEqual([]);
   },
 );
+
+it("inflects Russian chat counts for one, few, many and fractions", () => {
+  const t = createTranslator({ locale: "ru", messages: ru.chat.sidebar });
+  expect(t("counted", { count: 1 })).toBe("1 чат");
+  expect(t("counted", { count: 21 })).toBe("21 чат");
+  expect(t("counted", { count: 22 })).toBe("22 чата");
+  expect(t("counted", { count: 25 })).toBe("25 чатов");
+  expect(t("counted", { count: 1.5 })).toBe("1,5 чата");
+});
 
 describe.each([
   ["Dutch", nl],

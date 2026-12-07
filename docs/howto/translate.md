@@ -169,6 +169,16 @@ above.
 | Routines | Регулярні завдання |
 | Evals | Оцінювання |
 
+The Russian console likewise uses Russian product labels. Use «агент», «настройки
+агента» for the editable spec, «возможность» for a capability and «инструмент» for
+a callable tool. Use «навык», «набор данных», «запуск» for a recorded run and
+«выполнение» for its progress, «поставщик» for a provider, «хранилище секретов» for
+the Vault, «рабочее пространство» for a workspace and «песочница» for a sandbox.
+Use «задания по расписанию» for Routines and «сценарии» for Workflows. Keep names
+such as MCP, Codex, Claude Code and Antigravity, along with identifiers and ICU
+argument names. Write action labels in the infinitive and use Russian plural
+forms for counts where the noun changes.
+
 | English | Polish | German | Spanish |
 |---|---|---|---|
 | the agent's spec | spec agenta | der Spec des Agents | el spec del agent |
