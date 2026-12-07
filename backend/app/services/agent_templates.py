@@ -43,6 +43,8 @@ AVATAR = "avatar.png"
 # Architect - and what it is, instructions and settings, is what a new agent
 # starts with, so "what a good agent has" is written once (#2301).
 STARTER_TEMPLATE = "general/agenticos"
+# Existing links and mentions use this handle even when the display name changes.
+STARTER_SLUG = "agenticos"
 AGENTICOS_ONLY = frozenset({"computer_use", "browser_use", "coding_agent"})
 
 

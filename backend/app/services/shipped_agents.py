@@ -26,7 +26,7 @@ from app.services.agent_defaults import (
     shipped_capabilities,
     template_release,
 )
-from app.services.agent_registry import AgentRegistryService, slugify
+from app.services.agent_registry import AgentRegistryService
 from app.services.context_proposal import ContextProposalService
 from app.services.sandbox_connection import SandboxConnectionService
 from app.services.skills import SkillService
@@ -145,9 +145,8 @@ class ShippedAgentService:
         """Find the installed starter by provenance, falling back to its legacy slug."""
         agent = await agent_repo.get_shipped_starter(self.db, organization_id=ctx.organization_id)
         if agent is None:
-            template = self._template(STARTER)
             agent = await agent_repo.get_by_slug(
-                self.db, slugify(template.name), organization_id=ctx.organization_id
+                self.db, agent_templates.STARTER_SLUG, organization_id=ctx.organization_id
             )
             if agent is None:
                 installed = await self.registry.install_template(ctx, STARTER)

@@ -53,7 +53,8 @@ logger = logging.getLogger(__name__)
 
 
 _PRODUCT_CONTEXT = "agenticos-product-map"
-_PRODUCT_CONTEXT_DESCRIPTION = "Choose the right AgenticOS feature for a task."
+_PRODUCT_CONTEXT_NAME = "korraos-product-map"
+_PRODUCT_CONTEXT_DESCRIPTION = "Choose the right KorraOS feature for a task."
 
 CONTEXT_HIDES_TEXT = (
     "This change holds characters a person cannot see, so it is neither checked nor "
@@ -106,13 +107,12 @@ class ContextProposalService:
                 self.db, organization_id=organization, key=_PRODUCT_CONTEXT
             ):
                 return None
-            if await context_repo.get_by_name(
-                self.db, _PRODUCT_CONTEXT, organization_id=organization
-            ):
-                return None
+            for name in (_PRODUCT_CONTEXT_NAME, _PRODUCT_CONTEXT):
+                if await context_repo.get_by_name(self.db, name, organization_id=organization):
+                    return None
             file = await self.contexts.create(
                 ctx,
-                name=_PRODUCT_CONTEXT,
+                name=_PRODUCT_CONTEXT_NAME,
                 description=_PRODUCT_CONTEXT_DESCRIPTION,
                 content=content,
                 mode=ContextMode.LINK.value,
@@ -146,7 +146,7 @@ class ContextProposalService:
             "content": content,
             "description": _PRODUCT_CONTEXT_DESCRIPTION,
             "library_revision": revision,
-            "rationale": "An updated Context file ships with this version of AgenticOS.",
+            "rationale": "An updated Context file ships with this version of KorraOS.",
             "expected_effect": "Apply the new platform guidance to agents using this Context file.",
         }
         pending = await context_proposal_repo.get_pending_for_context(
