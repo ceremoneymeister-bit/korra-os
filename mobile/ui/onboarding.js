@@ -4,7 +4,23 @@
  * Somebody with neither is told what a server is and where the desktop app is.
  */
 
+import { ru, russianServerError } from "./ru.js";
+
 const { invoke } = window.__TAURI__.core;
+const russian = navigator.language.toLowerCase().split("-")[0] === "ru";
+
+if (russian) {
+  document.documentElement.lang = "ru";
+  for (const element of document.querySelectorAll("[data-copy]")) {
+    element.textContent = ru[element.dataset.copy];
+  }
+  for (const element of document.querySelectorAll("[data-copy-label]")) {
+    element.setAttribute("aria-label", ru[element.dataset.copyLabel]);
+  }
+  for (const element of document.querySelectorAll("[data-copy-placeholder]")) {
+    element.placeholder = ru[element.dataset.copyPlaceholder];
+  }
+}
 
 const screens = [...document.querySelectorAll("[data-screen]")];
 const welcomeError = document.querySelector('[data-screen="welcome"] .error');
@@ -24,7 +40,8 @@ function show(name, focus = true) {
 }
 
 function say(element, message) {
-  element.textContent = String(message);
+  const text = String(message);
+  element.textContent = russian ? russianServerError(text) : text;
   element.hidden = false;
 }
 
@@ -37,7 +54,9 @@ async function scan() {
   const scanner = window.__TAURI__.barcodeScanner;
   if (!scanner)
     throw new Error(
-      "This device has no camera to scan with. Enter the address instead.",
+      russian
+        ? ru.noCamera
+        : "This device has no camera to scan with. Enter the address instead.",
     );
   let permission = await scanner.checkPermissions();
   if (permission === "prompt" || permission === "prompt-with-rationale") {
@@ -45,7 +64,11 @@ async function scan() {
   }
   if (permission !== "granted") {
     await scanner.openAppSettings();
-    throw new Error("Allow AgenticOS to use the camera, then scan again.");
+    throw new Error(
+      russian
+        ? ru.cameraDenied
+        : "Allow AgenticOS to use the camera, then scan again.",
+    );
   }
   const result = await scanner.scan({
     windowed: false,
@@ -75,7 +98,9 @@ document
     } catch {
       say(
         noServerError,
-        `Could not open the download page. On your computer, go to ${DESKTOP_DOWNLOAD}`,
+        russian
+          ? `${ru.downloadError} ${DESKTOP_DOWNLOAD}`
+          : `Could not open the download page. On your computer, go to ${DESKTOP_DOWNLOAD}`,
       );
     }
   });
@@ -133,8 +158,11 @@ Promise.all([invoke("mobile_settings"), invoke("mobile_servers")])
       if (server.url !== settings.active && !settings.locked_server) {
         const remove = document.createElement("button");
         remove.className = "remove-server";
-        remove.textContent = "Remove";
-        remove.setAttribute("aria-label", `Remove ${server.name}`);
+        remove.textContent = russian ? ru.remove : "Remove";
+        remove.setAttribute(
+          "aria-label",
+          russian ? `Удалить сервер «${server.name}»` : `Remove ${server.name}`,
+        );
         remove.addEventListener("click", async () => {
           remove.disabled = true;
           try {

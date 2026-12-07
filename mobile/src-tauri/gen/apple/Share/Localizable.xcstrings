@@ -27,6 +27,12 @@
             "state": "translated",
             "value": "Cerrar"
           }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Закрыть"
+          }
         }
       }
     },
@@ -55,6 +61,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "No se pudo añadir"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось добавить"
           }
         }
       }
@@ -85,6 +97,12 @@
             "state": "translated",
             "value": "Añadiendo a AgenticOS…"
           }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавляем в AgenticOS…"
+          }
         }
       }
     },
@@ -113,6 +131,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Listo en AgenticOS"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавлено в AgenticOS"
           }
         }
       }
@@ -143,6 +167,12 @@
             "state": "translated",
             "value": "Te espera en un mensaje nuevo para que lo envíes."
           }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Откройте новое сообщение и отправьте его, когда будете готовы."
+          }
         }
       }
     },
@@ -171,6 +201,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Abrir AgenticOS"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открыть AgenticOS"
           }
         }
       }

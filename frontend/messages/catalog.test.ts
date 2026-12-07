@@ -414,6 +414,7 @@ it("inflects Russian chat counts for one, few, many and fractions", () => {
 describe.each([
   ["Dutch", nl],
   ["Portuguese", pt],
+  ["Russian", ru],
 ])("%s catalog completeness", (_language, catalog) => {
   it("covers every current console message without obsolete keys", () => {
     const expected = entries(en)
