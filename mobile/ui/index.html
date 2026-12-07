@@ -20,7 +20,7 @@
           height="104"
         />
         <h1>AgenticOS</h1>
-        <p class="lead">
+        <p class="lead" data-copy="welcome">
           Approvals and your agents' questions, wherever you are.
         </p>
       </div>
@@ -28,20 +28,36 @@
         id="saved-servers"
         class="group saved-servers"
         aria-label="Saved servers"
+        data-copy-label="savedServers"
         hidden
       ></div>
       <div class="bottom">
         <p class="error" role="alert" hidden></p>
-        <button type="button" class="filled" data-action="scan">
+        <button
+          type="button"
+          class="filled"
+          data-action="scan"
+          data-copy="scan"
+        >
           Scan a code
         </button>
-        <button type="button" class="tinted" data-go="address">
+        <button
+          type="button"
+          class="tinted"
+          data-go="address"
+          data-copy="enterAddress"
+        >
           Enter the address
         </button>
-        <p class="footnote">
+        <p class="footnote" data-copy="pairingHint">
           On your computer, open AgenticOS and go to Settings, Mobile app.
         </p>
-        <button type="button" class="plain" data-go="no-server">
+        <button
+          type="button"
+          class="plain"
+          data-go="no-server"
+          data-copy="noServer"
+        >
           I don't have a server
         </button>
       </div>
@@ -49,21 +65,28 @@
 
     <section data-screen="no-server" hidden>
       <nav class="navbar">
-        <button type="button" class="back" data-go="welcome" aria-label="Back">
+        <button
+          type="button"
+          class="back"
+          data-go="welcome"
+          aria-label="Back"
+          data-copy="back"
+          data-copy-label="back"
+        >
           Back
         </button>
       </nav>
-      <h1 class="large-title">No server yet?</h1>
+      <h1 class="large-title" data-copy="noServerTitle">No server yet?</h1>
       <div class="explainer">
-        <p>
+        <p data-copy="serverExplanation">
           AgenticOS runs on a server, not on your phone. This app connects to
           one, so your agents can reach you here.
         </p>
-        <p>
+        <p data-copy="workServer">
           At work, your company may already run one. Ask whoever looks after
           AgenticOS for its address or a code to scan.
         </p>
-        <p>
+        <p data-copy="personalServer">
           On your own, start with the desktop app: it runs AgenticOS on your
           computer. That copy works on the computer itself, so connecting this
           phone needs AgenticOS on a server the phone can reach.
@@ -71,10 +94,15 @@
       </div>
       <div class="bottom">
         <p class="error" role="alert" hidden></p>
-        <button type="button" class="filled" data-action="desktop">
+        <button
+          type="button"
+          class="filled"
+          data-action="desktop"
+          data-copy="downloadDesktop"
+        >
           Get the desktop app
         </button>
-        <p class="footnote">
+        <p class="footnote" data-copy="downloadHint">
           The download page opens in your browser. The app runs on Mac, Windows
           and Linux.
         </p>
@@ -83,15 +111,22 @@
 
     <section data-screen="address" hidden>
       <nav class="navbar">
-        <button type="button" class="back" data-go="welcome" aria-label="Back">
+        <button
+          type="button"
+          class="back"
+          data-go="welcome"
+          aria-label="Back"
+          data-copy="back"
+          data-copy-label="back"
+        >
           Back
         </button>
       </nav>
-      <h1 class="large-title">Your server</h1>
+      <h1 class="large-title" data-copy="yourServer">Your server</h1>
       <form id="address-form">
         <div class="group">
           <label class="server-field">
-            <span>Server address</span>
+            <span data-copy="serverAddress">Server address</span>
             <input
               id="server"
               name="server"
@@ -105,22 +140,32 @@
             />
           </label>
           <label class="server-field">
-            <span>Server name <small>(optional)</small></span>
+            <span
+              ><span data-copy="serverName">Server name</span>
+              <small data-copy="optional">(optional)</small></span
+            >
             <input
               id="server-name"
               name="name"
               maxlength="80"
               placeholder="Work or Personal"
+              data-copy-placeholder="serverNameExample"
             />
           </label>
         </div>
-        <p class="footnote" id="server-address-hint">
+        <p
+          class="footnote"
+          id="server-address-hint"
+          data-copy="serverAddressHint"
+        >
           The address you open AgenticOS at in a browser. You sign in on the
           next screen.
         </p>
         <p class="error" role="alert" hidden></p>
         <div class="bottom">
-          <button type="submit" class="filled">Continue</button>
+          <button type="submit" class="filled" data-copy="continue">
+            Continue
+          </button>
         </div>
       </form>
     </section>

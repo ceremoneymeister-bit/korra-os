@@ -11,7 +11,11 @@
         height: 100%;
         background: transparent;
         overflow: hidden;
-        font: 500 13px/1.4 -apple-system, "Segoe UI", system-ui, sans-serif;
+        font:
+          500 13px/1.4 -apple-system,
+          "Segoe UI",
+          system-ui,
+          sans-serif;
       }
       .frame {
         position: fixed;
@@ -37,10 +41,19 @@
   <body>
     <div class="frame"></div>
     <div class="label" id="label">Your agent is using this screen</div>
-    <script>
+    <script type="module">
+      import { preferredLanguage } from "./language.js";
+
       const mac = navigator.platform.toUpperCase().includes("MAC");
-      document.getElementById("label").textContent +=
-        " - " + (mac ? "⌘⌥⎋" : "Ctrl+Alt+Esc") + " to stop";
+      const shortcut = mac ? "⌘⌥⎋" : "Ctrl+Alt+Esc";
+      const label = document.getElementById("label");
+      if (preferredLanguage() === "ru") {
+        document.documentElement.lang = "ru";
+        document.title = "AgenticOS использует этот экран";
+        label.textContent = `Агент использует экран. ${shortcut} - остановить`;
+      } else {
+        label.textContent += ` - ${shortcut} to stop`;
+      }
     </script>
   </body>
 </html>

@@ -135,7 +135,7 @@ There is no `(marketing)` route group.
   module-level table of labels cannot call a translator, so it holds *keys* and the
   component translates at the point of use; a pure helper either answers with a key
   or takes `t`.
-- **The product's own nouns stay English, with the Ukrainian console exception below**, and this is the list:
+- **The product's own nouns stay English, with the Ukrainian and Russian console exceptions below**, and this is the list:
   **agent, spec, capability, skill, dataset, embed, budget, run, prompt, provider,
   token, vault, workspace, sandbox, MCP**. They name things a client also meets in
   `docs/`, in the API and in the YAML a spec exports into their own repository, so
@@ -152,7 +152,7 @@ There is no `(marketing)` route group.
   `набір даних`, `бюджет` and `сховище секретів`; Routines is `Регулярні завдання`
   and Evals is `Оцінювання`. Inflect the whole sentence, including each ICU
   plural branch. Keep brands, code, identifiers, argument names and select keys
-  unchanged. This exception does not change terminology in other locales.
+  unchanged. Russian console copy follows the same approach with its own glossary.
   The glossary and examples live in `docs/howto/translate.md`.
 - **Translate a namespace, not a branch.** Seventy translated strings among four
   hundred English ones in one dialog is worse than a consistently English one, so

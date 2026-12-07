@@ -99,6 +99,7 @@ const DATE_LOCALE: Record<Locale, string> = {
   nl: "nl-NL",
   pt: "pt-BR",
   uk: "uk-UA",
+  ru: "ru-RU",
   vi: "vi-VN",
 };
 

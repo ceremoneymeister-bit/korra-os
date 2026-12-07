@@ -759,8 +759,9 @@
   }
 }
 
-/* Bricolage Grotesque has no Cyrillic. Inter keeps Ukrainian headings in one face. */
-html:lang(uk) {
+/* Bricolage Grotesque has no Cyrillic. Inter keeps Cyrillic headings in one face. */
+html:lang(uk),
+html:lang(ru) {
   --font-display: var(--font-body);
 }
 

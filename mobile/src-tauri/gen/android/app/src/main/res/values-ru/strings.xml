@@ -1,0 +1,57 @@
+<resources>
+    <!-- Shortcuts and Quick Settings. -->
+    <string name="shortcut_call">Голосовой звонок</string>
+    <string name="shortcut_call_long">Позвонить агенту</string>
+    <string name="shortcut_dictate">Продиктовать</string>
+    <string name="shortcut_dictate_long">Продиктовать сообщение</string>
+    <string name="shortcut_chat">Чат</string>
+    <string name="shortcut_chat_long">Открыть чат</string>
+    <string name="shortcut_approvals">Согласования</string>
+    <string name="shortcut_approvals_long">Действия, которые ждут согласования</string>
+    <string name="tile_ask">Спросить AgenticOS</string>
+    <string name="widget_description">Что ждёт вашего ответа и что выполняется</string>
+    <string name="widget_never">Открыть AgenticOS</string>
+    <string name="widget_approvals_preview">на согласовании</string>
+    <string name="widget_running_preview">в работе</string>
+    <plurals name="widget_approvals">
+        <item quantity="one">ждёт ответа</item>
+        <item quantity="few">ждут ответа</item>
+        <item quantity="many">ждут ответа</item>
+        <item quantity="other">ждут ответа</item>
+    </plurals>
+    <plurals name="widget_running">
+        <item quantity="one">в работе</item>
+        <item quantity="few">в работе</item>
+        <item quantity="many">в работе</item>
+        <item quantity="other">в работе</item>
+    </plurals>
+    <!-- Device management. -->
+    <string name="managed_server_url">Адрес сервера</string>
+    <string name="managed_server_url_hint">Сервер AgenticOS, к которому подключается приложение.</string>
+    <string name="managed_server_locked">Только этот сервер</string>
+    <string name="managed_biometric_lock">Блокировка по биометрии</string>
+    <string-array name="managed_lock_entries">
+        <item>Решает пользователь</item>
+        <item>Всегда включена</item>
+        <item>Всегда выключена</item>
+    </string-array>
+    <!-- Attachments. -->
+    <string name="attach_title">Прикрепить к сообщению</string>
+    <string name="attach_camera">Камера</string>
+    <string name="attach_photos">Фотографии</string>
+    <string name="attach_files">Файлы</string>
+    <string name="attach_add">Добавить</string>
+    <string name="attach_photo">Фото</string>
+    <string name="attach_allow_recent">Показать здесь недавние фотографии</string>
+    <plurals name="attach_add_n">
+        <item quantity="one">Добавить %d фото</item>
+        <item quantity="few">Добавить %d фото</item>
+        <item quantity="many">Добавить %d фото</item>
+        <item quantity="other">Добавить %d фото</item>
+    </plurals>
+    <string name="push_channel">Уведомления</string>
+    <string name="widget_budget_left">остаток бюджета</string>
+    <string name="widget_pinned_name">Закреплённые агенты</string>
+    <string name="widget_pinned_description">Начать чат с закреплённым агентом</string>
+    <string name="widget_pinned_empty">Закрепите агента в AgenticOS, чтобы он появился здесь</string>
+</resources>

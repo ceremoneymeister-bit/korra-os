@@ -472,7 +472,7 @@ fn oauth_verifier(app: AppHandle, code: String) -> Result<String, String> {
 
 fn connection_setup_path(language: Option<&str>) -> String {
     language
-        .filter(|language| ["en", "pl", "de", "tr", "nl", "pt", "uk", "vi"].contains(language))
+        .filter(|language| ["en", "pl", "de", "tr", "nl", "pt", "uk", "ru", "vi"].contains(language))
         .map(|language| format!("{language}/{CONNECTION_SETUP}"))
         .unwrap_or_else(|| CONNECTION_SETUP.to_string())
 }
@@ -488,7 +488,7 @@ fn connection_target(typed: &str) -> Result<(Url, Option<String>), String> {
     let segments: Vec<_> = server.path().trim_matches('/').split('/').collect();
     let invitation = match segments.as_slice() {
         ["invitations", token] => Some(*token),
-        [locale, "invitations", token] if ["en", "pl", "de", "tr", "fr", "nl", "pt", "uk", "vi"].contains(locale) => {
+        [locale, "invitations", token] if ["en", "pl", "de", "tr", "fr", "nl", "pt", "uk", "ru", "vi"].contains(locale) => {
             Some(*token)
         }
         _ => None,
@@ -551,6 +551,7 @@ mod onboarding_language_tests {
         assert_eq!(connection_setup_path(Some("nl")), format!("nl/{CONNECTION_SETUP}"));
         assert_eq!(connection_setup_path(Some("pt")), format!("pt/{CONNECTION_SETUP}"));
         assert_eq!(connection_setup_path(Some("uk")), format!("uk/{CONNECTION_SETUP}"));
+        assert_eq!(connection_setup_path(Some("ru")), format!("ru/{CONNECTION_SETUP}"));
         assert_eq!(connection_setup_path(Some("vi")), format!("vi/{CONNECTION_SETUP}"));
         assert_eq!(connection_setup_path(None), CONNECTION_SETUP);
         assert_eq!(connection_setup_path(Some("https://example.com")), CONNECTION_SETUP);
@@ -560,7 +561,7 @@ mod onboarding_language_tests {
 
 #[tauri::command]
 fn set_onboarding_language(app: AppHandle, language: String) -> Result<(), String> {
-    if !["en", "pl", "de", "tr", "nl", "pt", "uk", "vi"].contains(&language.as_str()) {
+    if !["en", "pl", "de", "tr", "nl", "pt", "uk", "ru", "vi"].contains(&language.as_str()) {
         return Err("Unsupported language".into());
     }
     settings::update(&app, |settings| settings.onboarding_language = Some(language))?;

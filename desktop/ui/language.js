@@ -1,6 +1,6 @@
 import { TRANSLATIONS } from "./translations.js";
 
-export const LANGUAGES = ["en", "pl", "de", "tr", "nl", "pt", "uk", "vi"];
+export const LANGUAGES = ["en", "pl", "de", "tr", "nl", "pt", "uk", "ru", "vi"];
 /** @param {string} value @returns {string} */
 export function languageOf(value) {
   const candidate = String(value).split("-")[0].toLowerCase();
@@ -18,20 +18,24 @@ export function translated(text, language) {
   return text;
 }
 
+export function preferredLanguage() {
+  const systemLanguage = languageOf(navigator.language);
+  try {
+    return languageOf(
+      localStorage.getItem("agenticos:start-language") || systemLanguage,
+    );
+  } catch {
+    return systemLanguage;
+  }
+}
+
 /** Only shell-owned UI is translated; instance names, errors and provider detail stay untouched. */
 /** @param {(command: string, args: Record<string, string>) => Promise<unknown>} invoke @returns {Promise<void>} */
 export function startLanguage(invoke) {
   const select = document.getElementById("language");
   if (!(select instanceof HTMLSelectElement))
     throw new Error("Language control is missing");
-  let language = languageOf(navigator.language);
-  try {
-    language = languageOf(
-      localStorage.getItem("agenticos:start-language") || language,
-    );
-  } catch {
-    /* A refused preference store does not prevent setup. */
-  }
+  let language = preferredLanguage();
   /** @type {WeakMap<Node, {source: string, rendered: string}>} */
   const remembered = new WeakMap();
   /** @param {HTMLElement} root */

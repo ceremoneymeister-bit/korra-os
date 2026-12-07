@@ -48,7 +48,7 @@ it("uses Ukrainian system preferences in the native start", async () => {
   expect(invoke).toHaveBeenCalledWith("set_onboarding_language", { language: "uk" });
 });
 
-it.each(["pl", "de", "tr", "pt", "nl", "uk", "vi"] as const)(
+it.each(["pl", "de", "tr", "pt", "nl", "uk", "ru", "vi"] as const)(
   "translates the complete native catalog in %s",
   (locale) => {
     for (const [source, translations] of Object.entries(TRANSLATIONS)) {
@@ -57,6 +57,17 @@ it.each(["pl", "de", "tr", "pt", "nl", "uk", "vi"] as const)(
     }
   },
 );
+
+it("uses Russian system preferences in the native start", async () => {
+  vi.spyOn(window.navigator, "language", "get").mockReturnValue("ru-RU");
+  document.body.innerHTML =
+    '<select id="language"><option value="en">English</option><option value="ru">Русский</option></select><h1>Get started</h1>';
+  const invoke = vi.fn().mockResolvedValue(undefined);
+  await startLanguage(invoke);
+  expect(document.documentElement.lang).toBe("ru");
+  expect(document.querySelector("h1")?.textContent).toBe("Начать");
+  expect(invoke).toHaveBeenCalledWith("set_onboarding_language", { language: "ru" });
+});
 
 it("keeps Vietnamese native copy and connection language together", async () => {
   vi.spyOn(window.navigator, "language", "get").mockReturnValue("vi-VN");
