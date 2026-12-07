@@ -100,7 +100,7 @@ class Settings(BaseSettings):
             )
         return self
 
-    PROJECT_NAME: str = "AgenticOS"
+    PROJECT_NAME: str = "KorraOS"
     API_V1_STR: str = "/api/v1"
     UPDATE_AGENT_SOCKET: Path | None = None
     UPDATE_PIPELINE_URL: str | None = None

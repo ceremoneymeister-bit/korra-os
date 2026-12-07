@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 
 import { readBranding } from "@/lib/branding-server";
-import { LOGO_VERSION } from "@/lib/logo.generated";
+import { KORRA_ICON_VERSION } from "@/lib/korra-logo";
 import { SITE } from "@/lib/seo";
 
 /**
@@ -24,9 +24,9 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     theme_color: SITE.themeColor,
     categories: ["productivity", "business", "ai"],
     icons: [
-      { src: `/icon?v=${LOGO_VERSION}`, sizes: "32x32", type: "image/png", purpose: "any" },
+      { src: `/icon?v=${KORRA_ICON_VERSION}`, sizes: "32x32", type: "image/png", purpose: "any" },
       {
-        src: `/apple-icon?v=${LOGO_VERSION}`,
+        src: `/apple-icon?v=${KORRA_ICON_VERSION}`,
         sizes: "180x180",
         type: "image/png",
         purpose: "maskable",

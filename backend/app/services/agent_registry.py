@@ -1251,6 +1251,12 @@ def slugify(name: str) -> str:
     return f"{slug}-agent" if slug in ROOM_HANDLES else slug
 
 
+def _template_slug(template: agent_templates.AgentTemplate) -> str:
+    if template.key == agent_templates.STARTER_TEMPLATE:
+        return agent_templates.STARTER_SLUG
+    return slugify(template.name)
+
+
 def _window_of(profile: ModelProfile | None) -> int | None:
     """The context window this profile's model accepts, or `None`.
 
@@ -1982,7 +1988,7 @@ class AgentRegistryService:
                         AgentTemplateRead(
                             key=template.key,
                             name=template.name,
-                            slug=slugify(template.name),
+                            slug=_template_slug(template),
                             avatar_url=(
                                 "data:image/png;base64,"
                                 + b64encode(template.avatar.read_bytes()).decode("ascii")
@@ -1995,7 +2001,7 @@ class AgentRegistryService:
                             mcp=list(template.mcp),
                             attach=list(template.attach),
                             budget_usd=template.budget_usd,
-                            installed=slugify(template.name) in taken,
+                            installed=_template_slug(template) in taken,
                         )
                         for template in industry.templates
                     ],
@@ -2156,7 +2162,9 @@ class AgentRegistryService:
             ),
             starters=list(template.starters),
         )
-        agent = await self.create(ctx, spec, visibility=visibility)
+        agent = await self.create(
+            ctx, spec, visibility=visibility, template_slug=_template_slug(template)
+        )
         if key in ("general/agenticos", "general/platform-assistant"):
             from app.services.agent_defaults import baseline
 
@@ -2202,6 +2210,7 @@ class AgentRegistryService:
         choose_model: bool = True,
         pipeline_kind: AgentKind | None = None,
         preserve_monetary_terms: bool = False,
+        template_slug: str | None = None,
     ) -> Agent:
         """Create an agent in draft.
 
@@ -2243,7 +2252,7 @@ class AgentRegistryService:
         if choose_model and spec.model_profile_id is None:
             spec = spec.model_copy(update={"model_profile_id": await self._only_model(ctx)})
 
-        slug = slugify(spec.name)
+        slug = template_slug or slugify(spec.name)
         if await agent_repo.get_by_slug(self.db, slug, organization_id=ctx.organization_id):
             raise AlreadyExistsError(
                 message=(

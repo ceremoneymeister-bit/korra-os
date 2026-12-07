@@ -1,8 +1,8 @@
 import { getTranslations } from "next-intl/server";
 import { ImageResponse } from "next/og";
 
-import { LOGO_DATA_URI } from "@/lib/logo.generated";
 import { readBranding } from "@/lib/branding-server";
+import { KORRA_ICON_URI } from "@/lib/korra-logo";
 import { SITE } from "@/lib/seo";
 
 export const alt = `${SITE.name} - ${SITE.tagline}`;
@@ -11,11 +11,7 @@ export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 /**
- * Default Open Graph image - what a link to a deployment unfurls as. The mark's
- * deep violet, an oversized title with its key word in the blob's own blue, the
- * mark beside it, and the tagline - the same card as the repository's
- * `docs/assets/social-preview.png`, so a link to the product and a link to a
- * deployment of it look like one thing.
+ * Default Open Graph image with the deployment's name and tagline.
  *
  * No longer `force-static`: the name, tagline and description are the settings
  * row's, so a build-time render would freeze whatever they were when the image was
@@ -34,9 +30,9 @@ export default async function OpengraphImage() {
         flexDirection: "column",
         justifyContent: "space-between",
         padding: "64px 80px",
-        backgroundColor: "#100E18",
+        backgroundColor: "#111B2D",
         backgroundImage:
-          "radial-gradient(circle at 82% 50%, rgba(129,112,214,0.30), transparent 45%)",
+          "radial-gradient(circle at 82% 50%, rgba(100,150,239,0.24), transparent 45%)",
         color: "#F4F2FB",
         fontFamily: "sans-serif",
       }}
@@ -44,7 +40,7 @@ export default async function OpengraphImage() {
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
           {/* The same mark as the favicon and the sidebar, from the same data URI. */}
-          <img src={LOGO_DATA_URI} alt="" width={44} height={44} />
+          <img src={KORRA_ICON_URI} alt="" width={44} height={44} />
           <span style={{ fontSize: 26, fontWeight: 700, letterSpacing: "-0.01em" }}>{appName}</span>
         </div>
         <span
@@ -83,7 +79,7 @@ export default async function OpengraphImage() {
           })}
         </div>
         {/* The mark, large: what the link is a link to, before anybody reads it. */}
-        <img src={LOGO_DATA_URI} alt="" width={210} height={210} />
+        <img src={KORRA_ICON_URI} alt="" width={210} height={210} />
       </div>
 
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>

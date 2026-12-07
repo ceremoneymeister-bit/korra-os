@@ -36,7 +36,7 @@ from app.repositories import (
 from app.schemas.organization import OrganizationCreate
 from app.schemas.user import UserCreate
 from app.services import agent_templates, mcp_audit
-from app.services.agent_registry import AgentRegistryService, slugify
+from app.services.agent_registry import AgentRegistryService
 from app.services.assistant import AssistantService
 from app.services.mcp_registry import seed_entries
 from app.services.model_profile import ModelProfileService
@@ -145,7 +145,7 @@ async def _bootstrap(
     if api_key is None:
         warning("  No API key given - add one under Settings → AI providers to run the agents.")
     else:
-        click.echo("  Open Chat and ask AgenticOS something, or the Architect in the corner.")
+        click.echo("  Open Chat and ask KorraOS something, or the Architect in the corner.")
 
 
 async def _resolve_mcp_mirror(db) -> None:
@@ -329,7 +329,7 @@ async def _resolve_starter_agents(db, ctx: AuthContext, profile_id: uuid.UUID | 
             f"Template {agent_templates.STARTER_TEMPLATE} is missing; no starter agent installed"
         )
         return
-    slug = slugify(template.name)
+    slug = agent_templates.STARTER_SLUG
     if await agent_repo.get_by_slug(db, slug, organization_id=ctx.organization_id):
         info(f"Agent @{slug} already exists")
         return

@@ -1,7 +1,14 @@
 "use client";
 
 import { useBranding } from "@/components/branding/branding-provider";
-import { LOGO_DATA_URI } from "@/lib/logo.generated";
+import { APP_NAME } from "@/lib/constants";
+import {
+  KORRA_ICON_URI,
+  KORRA_PATHS,
+  KORRA_WORDMARK_HEIGHT,
+  KORRA_WORDMARK_WIDTH,
+  OS_PATHS,
+} from "@/lib/korra-logo";
 import { cn } from "@/lib/utils";
 
 /**
@@ -40,12 +47,10 @@ export function BrandMark({ className, size = 24 }: { className?: string; size?:
   }
 
   return (
-    // The AgenticOS blob on its violet tile. An `<img>` on a data URI rather than
-    // inline paths, because `icon.tsx` hands `next/og` that exact string - one
-    // drawing is what keeps the browser tab and the sidebar showing the same face.
+    // The same data URI is used by the favicon and the installed web app.
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={LOGO_DATA_URI}
+      src={KORRA_ICON_URI}
       alt=""
       aria-hidden
       title={appName}
@@ -55,5 +60,45 @@ export function BrandMark({ className, size = 24 }: { className?: string; size?:
       style={{ width: size, height: size }}
       data-testid="brand-glyph"
     />
+  );
+}
+
+/** Use the full wordmark in headers and respect an operator's custom identity. */
+export function BrandIdentity({
+  size = 24,
+  wordmarkWidth = 136,
+}: {
+  size?: number;
+  wordmarkWidth?: number;
+}) {
+  const { appName, logoUrl } = useBranding();
+
+  if (logoUrl || appName !== APP_NAME) {
+    return (
+      <>
+        <BrandMark size={size} />
+        {appName}
+      </>
+    );
+  }
+
+  return (
+    <svg
+      role="img"
+      aria-label={appName}
+      viewBox={`0 0 ${KORRA_WORDMARK_WIDTH} ${KORRA_WORDMARK_HEIGHT}`}
+      width={wordmarkWidth}
+      height={(wordmarkWidth * KORRA_WORDMARK_HEIGHT) / KORRA_WORDMARK_WIDTH}
+      className="text-foreground block h-auto max-w-full fill-current"
+    >
+      {KORRA_PATHS.map((path) => (
+        <path key={path} d={path} />
+      ))}
+      <g className="fill-brand">
+        {OS_PATHS.map((path) => (
+          <path key={path} d={path} />
+        ))}
+      </g>
+    </svg>
   );
 }

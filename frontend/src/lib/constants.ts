@@ -1,4 +1,4 @@
-export const APP_NAME = "AgenticOS";
+export const APP_NAME = "KorraOS";
 
 export const ROUTES = {
   HOME: "/",

@@ -388,7 +388,7 @@ class TestTheShippedAgenticOSAgent:
         template = agent_templates.get(agent_templates.STARTER_TEMPLATE)
 
         assert template is not None
-        assert template.name == "AgenticOS"
+        assert template.name == "KorraOS"
         assert template.avatar is not None
         assert template.avatar.read_bytes().startswith(b"\x89PNG")
 
@@ -699,7 +699,7 @@ async def test_starter_greeting_is_personal_without_lookups_or_consent() -> None
     assert "A greeting alone never authorizes creating" in instructions
     assert "without saving language settings, profile changes or memories" in instructions
     assert "conversation-only language request is not permission" in instructions
-    assert "**AgenticOS Table**" in instructions
+    assert "**KorraOS Table**" in instructions
     assert "person supplied it or a read verified it" in instructions
     assert "A news question alone does not authorize `propose_setup`" in instructions
     assert "A blocked call did not display a proposal card" in instructions

@@ -1,5 +1,7 @@
 # Find the right feature for the job
 
+Use the name **KorraOS** when referring to this deployment.
+
 Use the current tenant's tools to verify availability. An example in public
 documentation is not a configured account, a permission or a published version.
 

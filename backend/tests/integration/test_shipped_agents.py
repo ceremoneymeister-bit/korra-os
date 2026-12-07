@@ -36,7 +36,8 @@ async def test_opening_an_old_organization_installs_both_with_memory(db: AsyncSe
     ctx = await _owner(db)
     await AssistantService(db).state(ctx)
     agents = await _agents(db, ctx)
-    assert set(agents) == {"AgenticOS", "Architect"}
+    assert set(agents) == {"KorraOS", "Architect"}
+    assert agents["KorraOS"].slug == "agenticos"
     for agent in agents.values():
         assert "memory_files" in {
             binding.id for binding in AgentSpec.model_validate(agent.draft_spec).capabilities
@@ -219,7 +220,7 @@ async def test_refresh_keeps_published_model_and_unpublished_budget(
 async def test_custom_prompt_and_removed_tools_are_preserved(db: AsyncSession) -> None:
     ctx = await _owner(db)
     await AssistantService(db).state(ctx)
-    agent = (await _agents(db, ctx))["AgenticOS"]
+    agent = (await _agents(db, ctx))["KorraOS"]
     registry = AgentRegistryService(db)
     old = AgentSpec.model_validate(agent.draft_spec)
     await agent_repo.update(
@@ -318,7 +319,7 @@ async def test_archived_starters_are_not_recreated_or_republished(db: AsyncSessi
 
     ctx = await _owner(db)
     await AssistantService(db).state(ctx)
-    agent = (await _agents(db, ctx))["AgenticOS"]
+    agent = (await _agents(db, ctx))["KorraOS"]
     await agent_repo.update(db, agent=agent, update_data={"status": AgentStatus.ARCHIVED.value})
     await AssistantService(db).state(ctx)
     assert len(await _agents(db, ctx)) == 2
@@ -330,7 +331,7 @@ async def test_a_draft_prompt_edit_does_not_get_published_by_an_upgrade(db: Asyn
     ctx = await _owner(db)
     await AssistantService(db).state(ctx)
     registry = AgentRegistryService(db)
-    agent = (await _agents(db, ctx))["AgenticOS"]
+    agent = (await _agents(db, ctx))["KorraOS"]
     old = AgentSpec.model_validate(agent.draft_spec)
     await agent_repo.update(
         db, agent=agent, update_data={"shipped_template": baseline(STARTER, old)}
@@ -354,7 +355,7 @@ async def test_a_foreign_agent_is_refused_even_when_its_defaults_are_current(
     ctx = await _owner(db)
     other = await _owner(db)
     await AssistantService(db).state(ctx)
-    agent = (await _agents(db, ctx))["AgenticOS"]
+    agent = (await _agents(db, ctx))["KorraOS"]
     with pytest.raises(NotFoundError):
         await ShippedAgentService(db).refresh(other, agent, STARTER)
 
@@ -427,7 +428,7 @@ async def _pinned_starter(db: AsyncSession, ctx: AuthContext) -> tuple[Agent, Ag
     await db.flush()
     await AssistantService(db).state(ctx)
     agents = await _agents(db, ctx)
-    architect, starter = agents["Architect"], agents["AgenticOS"]
+    architect, starter = agents["Architect"], agents["KorraOS"]
     assert architect.current_version_id is not None and starter.current_version_id is not None
     assert AgentSpec.model_validate(starter.draft_spec).subagents == []
     pin = SubagentRef(agent_id=architect.id, agent_version_id=architect.current_version_id)
@@ -595,7 +596,7 @@ async def test_review_applies_shipped_instructions_and_preserves_user_settings(
 
     ctx = await _owner(db)
     await AssistantService(db).state(ctx)
-    agent = (await _agents(db, ctx))["AgenticOS"]
+    agent = (await _agents(db, ctx))["KorraOS"]
     registry = AgentRegistryService(db)
     service = ShippedAgentService(db)
     original = AgentSpec.model_validate(agent.draft_spec)
@@ -634,6 +635,10 @@ async def test_bundled_context_waits_as_a_proposal_and_is_not_duplicated(
     service = ContextProposalService(db)
     file = await service.bundled_product_context(ctx, synchronize=True)
     assert file is not None and file.mode == "link"
+    assert file.name == "korraos-product-map"
+    assert file.library_key == "agenticos-product-map"
+    assert file.description == "Choose the right KorraOS feature for a task."
+    assert "Use the name **KorraOS**" in file.content
     existing = file.content
     original_get = skill_library.get
     bundled = original_get("platform-context")
@@ -664,7 +669,7 @@ async def test_bundled_context_waits_as_a_proposal_and_is_not_duplicated(
 
 
 @pytest.mark.parametrize(
-    "name,key", [("AgenticOS", "general/agenticos"), ("Architect", "general/platform-assistant")]
+    "name,key", [("KorraOS", "general/agenticos"), ("Architect", "general/platform-assistant")]
 )
 async def test_projects_reaches_existing_shipped_agents_without_replacing_their_model(
     db: AsyncSession, name: str, key: str
