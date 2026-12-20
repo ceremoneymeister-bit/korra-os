@@ -147,6 +147,23 @@ def audio_seconds_of(payload: dict[str, object]) -> float | None:
     return None
 
 
+def _deepgram_result(payload: object) -> dict[str, object]:
+    """Read the best alternative for a single-channel Nova recording."""
+    if not isinstance(payload, dict):
+        return {}
+    results = payload.get("results")
+    channels = results.get("channels") if isinstance(results, dict) else None
+    channel = channels[0] if isinstance(channels, list) and channels else None
+    alternatives = channel.get("alternatives") if isinstance(channel, dict) else None
+    alternative = alternatives[0] if isinstance(alternatives, list) and alternatives else None
+    transcript = alternative.get("transcript") if isinstance(alternative, dict) else None
+    metadata = payload.get("metadata")
+    return {
+        "text": transcript if isinstance(transcript, str) else "",
+        "duration": metadata.get("duration") if isinstance(metadata, dict) else None,
+    }
+
+
 class TranscriptionService:
     """Transcribes a recording with the model a bot was configured with."""
 
@@ -273,12 +290,29 @@ class TranscriptionService:
             data["response_format"] = response_format
         try:
             async with httpx.AsyncClient(timeout=TIMEOUT_SECONDS) as client:
-                response = await client.post(
-                    f"{base_url.rstrip('/')}/{'speech-to-text' if elevenlabs else 'audio/transcriptions'}",
-                    headers=headers,
-                    data=data,
-                    files={"file": (recording.filename, recording.content, recording.mime_type)},
-                )
+                if api == "deepgram":
+                    response = await client.post(
+                        f"{base_url.rstrip('/')}/listen",
+                        headers={
+                            "Authorization": f"Token {api_key}",
+                            "Content-Type": recording_type(recording.mime_type),
+                        },
+                        params={
+                            "model": model,
+                            "language": language or "multi",
+                            "smart_format": "true",
+                        },
+                        content=recording.content,
+                    )
+                else:
+                    response = await client.post(
+                        f"{base_url.rstrip('/')}/{'speech-to-text' if elevenlabs else 'audio/transcriptions'}",
+                        headers=headers,
+                        data=data,
+                        files={
+                            "file": (recording.filename, recording.content, recording.mime_type)
+                        },
+                    )
                 response.raise_for_status()
                 payload = response.json()
         except httpx.TimeoutException as exc:
@@ -294,6 +328,8 @@ class TranscriptionService:
                 details={"reason": "provider_error", "stage": "engine", **context},
             ) from exc
 
+        if api == "deepgram":
+            payload = _deepgram_result(payload)
         text = str(payload.get("text") or "").strip() if isinstance(payload, dict) else ""
         if not text:
             logger.info("Transcription for model %s came back empty", model)

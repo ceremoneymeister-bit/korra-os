@@ -123,7 +123,7 @@ CATALOG: tuple[SpeechToTextEntry, ...] = catalog.load(
     "speech_to_text_models.json", TypeAdapter(tuple[SpeechToTextEntry, ...])
 )
 
-SUPPORTED_APIS = frozenset({"transcriptions", "elevenlabs"})
+SUPPORTED_APIS = frozenset({"transcriptions", "elevenlabs", "deepgram"})
 """API shapes there is a client for. An entry naming another one is dropped."""
 
 

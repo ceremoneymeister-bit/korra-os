@@ -72,6 +72,14 @@
     "icon": ""
   },
   {
+    "id": "deepgram",
+    "label": "Deepgram",
+    "category": "other",
+    "kind": "api_key",
+    "help_url": "https://console.deepgram.com/",
+    "description": "Transcribe recordings with Deepgram Nova."
+  },
+  {
     "id": "elevenlabs",
     "label": "ElevenLabs",
     "category": "other",

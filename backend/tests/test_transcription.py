@@ -59,6 +59,34 @@ def _offered() -> tuple[str, str]:
     return provider.provider, provider.models[0].id
 
 
+@pytest.mark.parametrize(("language", "expected"), [(None, "multi"), ("ru", "ru")])
+async def test_deepgram_posts_raw_audio_and_reads_nova_result(language, expected):
+    client = _responds(
+        {
+            "metadata": {"duration": 1.75},
+            "results": {"channels": [{"alternatives": [{"transcript": "Проверка связи."}]}]},
+        }
+    )
+    with patch("app.services.transcription.httpx.AsyncClient", return_value=client):
+        result = await TranscriptionService(MagicMock()).transcribe(
+            _recording(),
+            organization_id=ORG,
+            provider="deepgram",
+            model="nova-3",
+            secret_id=KEY,
+            shared_key=True,
+            language=language,
+        )
+    client.post.assert_awaited_once_with(
+        "https://api.deepgram.com/v1/listen",
+        headers={"Authorization": "Token sk-test-key", "Content-Type": "audio/ogg"},
+        params={"model": "nova-3", "language": expected, "smart_format": "true"},
+        content=b"ogg-bytes",
+    )
+    assert result.text == "Проверка связи."
+    assert result.audio_seconds == 1.75
+
+
 def _responds(payload: object, *, status: int = 200) -> MagicMock:
     response = MagicMock()
     response.json = MagicMock(return_value=payload)

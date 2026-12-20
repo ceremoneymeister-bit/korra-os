@@ -93,5 +93,17 @@
         "language_field": "language_code"
       }
     ]
+  },
+  {
+    "provider": "deepgram",
+    "api": "deepgram",
+    "base_url": "https://api.deepgram.com/v1",
+    "models": [
+      {
+        "id": "nova-3",
+        "name": "Nova-3",
+        "description": "Deepgram transcription with multilingual detection or an explicitly chosen language."
+      }
+    ]
   }
 ]
