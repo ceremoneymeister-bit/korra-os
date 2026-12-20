@@ -152,8 +152,8 @@ describe("the role mappings dialog", () => {
 
     await user.click(await screen.findByRole("button", { name: "Map a role" }));
     await user.click(screen.getByRole("combobox", { name: "Admit as" }));
-    expect(screen.queryByRole("option", { name: "admin" })).toBeNull();
-    await user.click(screen.getByRole("option", { name: "member" }));
+    expect(screen.queryByRole("option", { name: "Admin" })).toBeNull();
+    await user.click(screen.getByRole("option", { name: "Member" }));
     await choose(user, "Server", "Acme HQ");
     await choose(user, "Discord role", "@Finance");
     await choose(user, "Group", "Finance team");

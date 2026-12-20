@@ -95,7 +95,7 @@ WORKDIR /app
 # `ca-certificates` is what it verifies the host's certificate against.
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libreoffice-core libreoffice-writer libreoffice-calc libreoffice-impress \
-    tesseract-ocr tesseract-ocr-eng tesseract-ocr-pol \
+    tesseract-ocr tesseract-ocr-eng tesseract-ocr-pol tesseract-ocr-rus \
     git ca-certificates \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 

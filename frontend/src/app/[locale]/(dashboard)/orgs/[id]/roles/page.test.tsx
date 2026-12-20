@@ -74,9 +74,9 @@ it("starts with the assigned role and compares all roles with the same search", 
   render(<RolesPage />);
   await showPermissions();
   const roleFilter = screen.getByRole("combobox", { name: "Filter by role" });
-  expect(roleFilter).toHaveTextContent("owner");
+  expect(roleFilter).toHaveTextContent("Owner");
   expect(screen.getAllByRole("columnheader")).toHaveLength(2);
-  expect(screen.getByRole("columnheader", { name: "owner" })).toBeVisible();
+  expect(screen.getByRole("columnheader", { name: "Owner" })).toBeVisible();
 
   const search = screen.getByRole("textbox", { name: "Search permissions…" });
   await userEvent.type(search, "agents");
@@ -86,9 +86,9 @@ it("starts with the assigned role and compares all roles with the same search", 
   expect(search).toHaveValue("agents");
 
   await userEvent.click(roleFilter);
-  await userEvent.click(screen.getByRole("option", { name: "viewer" }));
-  expect(screen.getByRole("columnheader", { name: "viewer" })).toBeVisible();
-  expect(screen.queryByRole("columnheader", { name: "owner" })).not.toBeInTheDocument();
+  await userEvent.click(screen.getByRole("option", { name: "Viewer" }));
+  expect(screen.getByRole("columnheader", { name: "Viewer" })).toBeVisible();
+  expect(screen.queryByRole("columnheader", { name: "Owner" })).not.toBeInTheDocument();
 });
 
 it("filters the permission matrix and restores it after clearing an unmatched search", async () => {

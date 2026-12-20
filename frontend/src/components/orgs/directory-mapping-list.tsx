@@ -40,6 +40,8 @@ export function DirectoryMappingList({
   onDelete,
 }: DirectoryMappingListProps) {
   const t = useTranslations("directory");
+  const tRoles = useTranslations("dashboard.widgets.members.roles");
+  const roleLabel = (r: string) => (tRoles.has(r) ? tRoles(r) : r);
   const tc = useTranslations("common");
   const tErrors = useTranslations("errors");
   const [query, setQuery] = useState("");
@@ -48,6 +50,7 @@ export function DirectoryMappingList({
     [
       mapping.external_group,
       mapping.custom_role_name ?? mapping.role,
+      mapping.custom_role_name ?? roleLabel(mapping.role),
       mapping.group_name ?? mapping.group_id,
     ].some((field) => field?.toLowerCase().includes(needle)),
   );
@@ -73,7 +76,7 @@ export function DirectoryMappingList({
             variant="secondary"
             className={mapping.custom_role_name ? undefined : "capitalize"}
           >
-            {mapping.custom_role_name ?? mapping.role}
+            {mapping.custom_role_name ?? roleLabel(mapping.role)}
           </Badge>
           <span className="text-muted-foreground text-xs tabular-nums">
             {t("priority")} {mapping.priority ?? 0}

@@ -125,7 +125,7 @@ describe("InviteMemberDialog", () => {
 
     const labels = screen.getAllByRole("option").map((option) => option.textContent?.trim());
 
-    expect(labels).toEqual(["admin", "builder", "operator", "member", "viewer"]);
+    expect(labels).toEqual(["Admin", "Builder", "Operator", "Member", "Viewer"]);
   });
 
   it("never offers owner, because ownership moves by transfer", async () => {
@@ -147,7 +147,7 @@ describe("InviteMemberDialog", () => {
     await userEvent.click(screen.getByLabelText("Role"));
 
     const labels = screen.getAllByRole("option").map((option) => option.textContent?.trim());
-    expect(labels).toEqual(["builder", "operator", "member", "viewer"]);
+    expect(labels).toEqual(["Builder", "Operator", "Member", "Viewer"]);
   });
 
   it("still starts an Admin's invite on Member", async () => {
@@ -156,7 +156,7 @@ describe("InviteMemberDialog", () => {
     serve("admin");
     mount();
 
-    await waitFor(() => expect(screen.getByLabelText("Role")).toHaveTextContent("member"));
+    await waitFor(() => expect(screen.getByLabelText("Role")).toHaveTextContent("Member"));
   });
 
   it("offers nothing, and sends nothing, until it knows who is asking", async () => {

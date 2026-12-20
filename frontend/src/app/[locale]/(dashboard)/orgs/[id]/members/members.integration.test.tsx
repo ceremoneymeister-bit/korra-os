@@ -266,7 +266,7 @@ describe("the members table's role control", () => {
     await userEvent.click(details.getByRole("combobox"));
 
     const labels = screen.getAllByRole("option").map((option) => option.textContent?.trim());
-    expect(labels).toEqual(["builder", "operator", "member", "viewer"]);
+    expect(labels).toEqual(["Builder", "Operator", "Member", "Viewer"]);
   });
 
   it("offers a peer Admin no control at all, because the server would refuse it", async () => {
@@ -281,7 +281,7 @@ describe("the members table's role control", () => {
 
     const row = await roleCell("peer@acme.test");
 
-    await waitFor(() => expect(within(row).getByText("admin")).toBeVisible());
+    await waitFor(() => expect(within(row).getByText("Admin")).toBeVisible());
     const details = await openMember("peer@acme.test");
     expect(details.queryByRole("combobox")).toBeNull();
   });
@@ -349,11 +349,11 @@ describe("the members table's role control", () => {
     // the disabled placeholder an Admin would see on this row.
     const options = screen.getAllByRole("option");
     expect(options.map((option) => option.textContent?.trim())).toEqual([
-      "admin",
-      "builder",
-      "operator",
-      "member",
-      "viewer",
+      "Admin",
+      "Builder",
+      "Operator",
+      "Member",
+      "Viewer",
     ]);
     expect(options[0]).not.toHaveAttribute("data-disabled");
   });
@@ -417,7 +417,7 @@ describe("the members table's role control", () => {
 
     const details = await openMember("builder@acme.test");
     await userEvent.click(details.getByRole("combobox"));
-    await userEvent.click(screen.getByRole("option", { name: "viewer" }));
+    await userEvent.click(screen.getByRole("option", { name: "Viewer" }));
     const confirmation = within(screen.getByRole("dialog", { name: /Role for builder/ }));
     expect(confirmation.getByText(/Changing the role here takes it over/)).toBeVisible();
     expect(apiClient.patch).not.toHaveBeenCalled();
@@ -425,7 +425,7 @@ describe("the members table's role control", () => {
     await userEvent.click(confirmation.getByRole("button", { name: "Cancel" }));
     expect(apiClient.patch).not.toHaveBeenCalled();
     await userEvent.click(details.getByRole("combobox"));
-    await userEvent.click(screen.getByRole("option", { name: "viewer" }));
+    await userEvent.click(screen.getByRole("option", { name: "Viewer" }));
     await userEvent.click(
       within(screen.getByRole("dialog", { name: /Role for builder/ })).getByRole("button", {
         name: "Save",
@@ -451,12 +451,12 @@ describe("the members table's role control", () => {
     await userEvent.click(opener);
     const dialog = screen.getByRole("dialog");
     await userEvent.click(within(dialog).getByRole("combobox"));
-    await userEvent.click(screen.getByRole("option", { name: "operator" }));
+    await userEvent.click(screen.getByRole("option", { name: "Operator" }));
 
     expect(apiClient.patch).toHaveBeenCalledWith("/orgs/org-1/members/user-deployment-admin", {
       role: "operator",
     });
-    await waitFor(() => expect(within(dialog).getByRole("combobox")).toHaveTextContent("operator"));
+    await waitFor(() => expect(within(dialog).getByRole("combobox")).toHaveTextContent("Operator"));
     await userEvent.keyboard("{Escape}");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     await waitFor(() => expect(opener).toHaveFocus());
@@ -467,7 +467,7 @@ describe("the members table's role control", () => {
     await mount();
 
     const deploymentAdmin = within(await roleCell("deployment@acme.test"));
-    expect(deploymentAdmin.getByText("member", { exact: true })).toBeVisible();
+    expect(deploymentAdmin.getByText("Member", { selector: ":not([data-slot='stacked-column-label'])" })).toBeVisible();
     expect(deploymentAdmin.getByText("Deployment admin")).toBeVisible();
     expect(
       deploymentAdmin.getByText(
@@ -476,7 +476,7 @@ describe("the members table's role control", () => {
     ).toHaveClass("sr-only");
 
     const organizationAdmin = within(await roleCell("peer@acme.test"));
-    expect(organizationAdmin.getByText("admin", { exact: true })).toBeVisible();
+    expect(organizationAdmin.getByText("Admin", { exact: true })).toBeVisible();
     expect(organizationAdmin.queryByText("Deployment admin")).not.toBeInTheDocument();
   });
 
@@ -839,7 +839,7 @@ describe("organization settings tabs", () => {
     expect(screen.queryByText("builder@acme.test")).not.toBeInTheDocument();
     await userEvent.clear(search);
     await userEvent.click(screen.getByRole("combobox", { name: "Filter by role" }));
-    await userEvent.click(screen.getByRole("option", { name: "builder" }));
+    await userEvent.click(screen.getByRole("option", { name: "Builder" }));
     expect(screen.getByText("builder@acme.test")).toBeVisible();
     expect(screen.queryByText("peer@acme.test")).not.toBeInTheDocument();
     await userEvent.type(search, "missing");

@@ -39,6 +39,8 @@ export function DiscordRoleMappingsDialog({
   onClose: () => void;
 }) {
   const t = useTranslations("discordRoles");
+  const tRoles = useTranslations("dashboard.widgets.members.roles");
+  const roleLabel = (r: string) => (tRoles.has(r) ? tRoles(r) : r);
   const tErrors = useTranslations("errors");
   const { can } = usePermissions();
   const assignable = useAssignableRoles();
@@ -81,7 +83,7 @@ export function DiscordRoleMappingsDialog({
                 </span>
                 {mapping.role !== null && (
                   <Badge variant="secondary" className="capitalize">
-                    {mapping.custom_role_name ?? mapping.role}
+                    {mapping.custom_role_name ?? roleLabel(mapping.role)}
                   </Badge>
                 )}
                 {mayDelete(mapping) && (

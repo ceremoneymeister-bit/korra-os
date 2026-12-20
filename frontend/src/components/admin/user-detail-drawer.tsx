@@ -78,6 +78,8 @@ export function UserDetailDrawer({
 }: UserDetailDrawerProps) {
   const tErrors = useTranslations("errors");
   const t = useTranslations("admin");
+  const tRoles = useTranslations("dashboard.widgets.members.roles");
+  const roleLabel = (r: string) => (tRoles.has(r) ? tRoles(r) : r);
   const nav = useTranslations("nav");
   const locale = useLocale();
   const currentUserId = useAuthStore((state) => state.user?.id);
@@ -269,7 +271,7 @@ export function UserDetailDrawer({
                         </Badge>
                       )}
                       <span className="text-muted-foreground shrink-0 text-xs">
-                        {membership.role}
+                        {roleLabel(membership.role)}
                       </span>
                     </li>
                   ))}

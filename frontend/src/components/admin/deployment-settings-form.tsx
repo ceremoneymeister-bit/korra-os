@@ -91,6 +91,8 @@ const ROWS = SETTINGS_ROWS;
 
 export function DeploymentSettingsForm({ onContinue }: { onContinue?: () => void } = {}) {
   const t = useTranslations("pages.admin");
+  const tRoles = useTranslations("dashboard.widgets.members.roles");
+  const roleLabel = (r: string) => (tRoles.has(r) ? tRoles(r) : r);
   const tc = useTranslations("common");
   const mfa = useTranslations("auth.mfa");
   const verified = useAuthStore((state) => state.user?.mfa_verified === true);
@@ -745,7 +747,7 @@ export function DeploymentSettingsForm({ onContinue }: { onContinue?: () => void
                           )}
                           {DEFAULT_ORGANIZATION_ROLES.map((role) => (
                             <SelectItem key={role} value={role} className="capitalize">
-                              {role}
+                              {roleLabel(role)}
                             </SelectItem>
                           ))}
                         </SelectContent>

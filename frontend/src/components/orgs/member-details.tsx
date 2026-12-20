@@ -48,9 +48,10 @@ const ROLE_VARIANT: Record<OrgRole, "default" | "secondary" | "outline"> = {
 };
 
 export function MemberRoleBadge({ role, name }: { role: OrgRole; name?: string | null }) {
+  const tRoles = useTranslations("dashboard.widgets.members.roles");
   return (
     <Badge variant={ROLE_VARIANT[role]} className="capitalize">
-      {name ?? role}
+      {name ?? (tRoles.has(role) ? tRoles(role) : role)}
     </Badge>
   );
 }
@@ -180,7 +181,7 @@ export function MemberDetails({
                     }}
                   >
                     <SelectTrigger
-                      className="h-8 w-36 text-xs capitalize"
+                      className="w-auto min-w-36 text-xs capitalize"
                       aria-label={t("roleFor", { email: member.email })}
                     >
                       <SelectValue />
@@ -188,7 +189,7 @@ export function MemberDetails({
                     <SelectContent>
                       {!roles.includes(currentRole) && (
                         <SelectItem value={currentRole} disabled className="capitalize">
-                          {member.custom_role_name ?? member.role}
+                          {member.custom_role_name ?? roleLabel(member.role)}
                         </SelectItem>
                       )}
                       {roles.map((role) => (

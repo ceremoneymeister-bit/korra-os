@@ -457,6 +457,111 @@ PHRASES: dict[str, dict[str, str]] = {
 }
 
 
+_KORRA_RU_PHRASES: dict[str, str] = {
+    'bot.unavailable': 'Этот бот сейчас недоступен.',
+    'ask.channel_unreadable': 'Не удалось прочитать чат. Попробуйте ещё раз.',
+    'ask.not_posted': 'Не удалось отправить вопрос. Попробуйте ещё раз.',
+    'command.start': 'Здравствуйте! На связи {bot}. Чем помочь?\n\nНапишите задачу текстом, отправьте голосовое или прикрепите файл. Список команд - /help.',
+    'command.help': 'Доступные команды:',
+    'command.start.about': 'Начать работу',
+    'command.agents.about': 'Кто отвечает в чате и что умеет',
+    'command.new.about': 'Начать новый диалог',
+    'command.status.about': 'Показать статус текущей задачи',
+    'command.stop.about': 'Остановить текущую задачу',
+    'command.link.about': 'Привязать аккаунт чата к кабинету',
+    'command.unlink.about': 'Отвязать аккаунт',
+    'command.help.about': 'Показать список команд',
+    'command.status.latest': 'Ваша последняя задача в этом чате: {status}.',
+    'run.status.running': 'выполняется',
+    'run.status.completed': 'завершена',
+    'run.status.failed': 'завершилась с ошибкой',
+    'run.status.cancelled': 'отменена',
+    'run.status.awaiting_approval': 'ожидает подтверждения',
+    'run.status.awaiting_answer': 'ожидает вашего ответа',
+    'run.status.budget_exceeded': 'остановлена (исчерпан лимит)',
+    'run.status.guardrail_blocked': 'остановлена правилом безопасности',
+    'run.status.loop_stopped': 'остановлена (зацикливание шагов)',
+    'command.stop.requested': 'Запрос на остановку принят. Остановлюсь перед следующим шагом модели; уже запущенное действие может завершиться.',
+    'command.stop.not_running': 'Эта задача уже {status} и сейчас не выполняется.',
+    'command.no_task': 'В этом чате пока нет запущенных вами задач.',
+    'command.agents.none': 'К этому боту пока не подключён агент - обратитесь к администратору.',
+    'command.agents.described': 'На связи {agent}: {description}\nНапишите ваш вопрос или отправьте /new, чтобы начать новый диалог.',
+    'command.agents.named': 'На связи {agent}.\nНапишите ваш вопрос или отправьте /new, чтобы начать новый диалог.',
+    'command.new': 'Начат новый диалог! Чем помочь?',
+    'command.failed': 'Произошла системная ошибка. Пожалуйста, попробуйте чуть позже.',
+    'command.unlinked': 'Ваш аккаунт отвязан.',
+    'link.invitation': 'Привяжите ваш аккаунт к кабинету, чтобы начать работу:\n{url}\n\nСсылка персональная и действует несколько минут.',
+    'link.instruction': 'Чтобы привязать аккаунт, откройте личный чат с этим ботом и отправьте `link` (без косой черты). Перейдите по персональной ссылке, войдя в кабинет KORRA OS, затем вернитесь сюда и повторите запрос. Не пересылайте ссылку привязки в общие чаты.',
+    'answer.needs_approval': 'Для выполнения требуется подтверждение - откройте: {url}',
+    'answer.needs_approval_of_run': 'Для выполнения требуется подтверждение: {url}',
+    'answer.question': 'Уточните, пожалуйста, перед тем как я продолжу.',
+    'answer.budget': 'Достигнут лимит использования помощника.',
+    'answer.loop': 'Шаги начали повторяться без продвижения к результату, поэтому я остановился. Попробуйте сформулировать задачу иначе.',
+    'answer.empty': 'Не удалось сформировать ответ. Пожалуйста, попробуйте ещё раз.',
+    'feedback.question': 'Ответ помог? Для оценки нужен привязанный аккаунт кабинета.',
+    'feedback.helpful': 'Полезно',
+    'feedback.not_helpful': 'Не помогло',
+    'feedback.helpful.label': 'Ответ был полезен',
+    'feedback.not_helpful.label': 'Ответ не помог',
+    'feedback.thanks': 'Спасибо за оценку ответа.',
+    'feedback.what_was_wrong': 'Что было не так?',
+    'feedback.tell_builders': 'Написать разработчикам агента',
+    'feedback.comment_required': 'Напишите, что было не так, или оставьте карточку без изменений.',
+    'feedback.send': 'Отправить',
+    'feedback.skip': 'Пропустить',
+    'feedback.comment_kept': 'Спасибо - комментарий передан команде настройки агента.',
+    'feedback.comment_not_saved': 'Комментарий не сохранён: сначала поставьте отметку «Не помогло».',
+    'feedback.rating_saved': 'Оценка сохранена.',
+    'feedback.rating_not_saved': 'Оценка не сохранена: этот ответ уже недоступен для оценки.',
+    'feedback.no_comment': 'Текст комментария пуст.',
+    'feedback.comment_not_kept_discord': 'Не удалось сохранить комментарий. Если аккаунт ещё не привязан, отправьте /link и попробуйте снова.',
+    'status.thinking': 'думает…',
+    'status.summarising': 'Сжимаю предыдущие сообщения... Диалог приближается к лимиту контекста модели.',
+    'status.summarised': 'Предыдущие сообщения сжаты в сводку',
+    'status.summary_failed': 'Не удалось сжать предыдущие сообщения',
+    'status.on_it': 'Принято в работу.',
+    'status.working': 'Работаю над задачей…',
+    'status.preparing_answer': 'Готовлю ответ…',
+    'status.elapsed': '{minutes} мин {seconds} с · выполнено шагов: {steps}',
+    'status.live_view': 'Открыть ход работы',
+    'status.needs_you': 'Требуется ваше участие: {detail}',
+    'status.browser_held': 'Браузер занят ({who})',
+    'status.someone': 'Сотрудник',
+    'status.tool.search_knowledge': 'Ищу в базе знаний…',
+    'status.tool.web_search': 'Ищу информацию в сети…',
+    'status.tool.create_chart': 'Строю график…',
+    'status.tool.run_python': 'Выполняю расчёт…',
+    'status.tool.run_shell': 'Выполняю команду…',
+    'status.tool.search_documents': 'Проверяю документы…',
+    'status.tool.web_fetch': 'Читаю веб-страницу…',
+    'status.tool.browse_web': 'Открываю страницу в браузере…',
+    'status.tool.generate_image': 'Создаю изображение…',
+    'status.tool.generate_speech': 'Готовлю аудиозапись…',
+    'status.tool.generate_video': 'Собираю видео…',
+    'status.tool.publish_artifact': 'Собираю документ…',
+    'status.tool.search_conversations': 'Проверяю прошлые обсуждения…',
+    'status.tool.read_context': 'Читаю правила и контекст…',
+    'status.tool.execute': 'Выполняю команду…',
+    'status.tool.read_file': 'Читаю файл…',
+    'status.tool.write_file': 'Записываю файл…',
+    'status.tool.edit_file': 'Обновляю файл…',
+    'status.tool.task': 'Подключаю профильного помощника…',
+    'status.tool.ask_user_question': 'Формулирую уточняющий вопрос…',
+}
+
+for _korra_k, _korra_v in _KORRA_RU_PHRASES.items():
+    if _korra_k in PHRASES and {
+        _f for _, _f, _, _ in __import__("string").Formatter().parse(_korra_v) if _f
+    } == {
+        _f
+        for _, _f, _, _ in __import__("string")
+        .Formatter()
+        .parse(PHRASES[_korra_k][DEFAULT_LOCALE])
+        if _f
+    }:
+        PHRASES[_korra_k]["ru"] = _korra_v
+
+
 def locale_or_default(locale: str | None) -> str:
     """A console language from what a person or a platform stated, else English.
 

@@ -71,6 +71,7 @@ export const OG_LOCALE: Record<(typeof locales)[number], string> = {
   nl: "nl_NL",
   pt: "pt_BR",
   uk: "uk_UA",
+  ru: "ru_RU",
   vi: "vi_VN",
   "zh-hans": "zh_CN",
   "zh-hant": "zh_TW",

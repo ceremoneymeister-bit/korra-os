@@ -63,6 +63,8 @@ def normalize(bot: ChannelBot, incoming: IncomingMessage) -> ChannelMessage:
                 if isinstance(reply_id, int):
                     telegram_message["reply_to_message"] = {"from": {"id": reply_id}}
             metadata["message"] = telegram_message
+        if incoming.locale != "en":
+            metadata["locale"] = incoming.locale
     interaction = (
         None
         if incoming.discord_interaction is None
@@ -131,6 +133,9 @@ def restore(message: ChannelMessage) -> IncomingMessage:
             )
         },
         edit_admitted=message.edit_admitted,
+        locale=message.metadata["locale"]
+        if isinstance(message.metadata.get("locale"), str)
+        else "en",
         discord_interaction=None
         if message.interaction_handle is None
         else _INTERACTION.validate_json(

@@ -156,7 +156,7 @@ describe("InviteLinkDialog", () => {
     await userEvent.click(screen.getByLabelText("Join as"));
 
     const labels = screen.getAllByRole("option").map((option) => option.textContent?.trim());
-    expect(labels).toEqual(["builder", "operator", "member", "viewer"]);
+    expect(labels).toEqual(["Builder", "Operator", "Member", "Viewer"]);
   });
 
   it("mints nothing until it knows who is asking", async () => {

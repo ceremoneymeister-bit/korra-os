@@ -43,6 +43,7 @@ from app.agents.capabilities.channel_tools import (
 )
 from app.core.security import encode_untrusted
 from app.services.channels import connection_state, stream_lease
+from app.services.channels.i18n import phrase
 from app.services.channels.base import (
     CHANNEL_COMMANDS,
     REACTION_EMOJI,
@@ -671,7 +672,7 @@ class TelegramAdapter(ChannelAdapter):
         """
         try:
             await bot.set_my_commands(
-                [BotCommand(command=name, description=what) for name, what in CHANNEL_COMMANDS]
+                [BotCommand(command=name, description=phrase(f"command.{name}.about", "ru")) for name, _ in CHANNEL_COMMANDS]
             )
         except Exception:
             logger.warning("Could not set the Telegram command menu", exc_info=True)
@@ -773,6 +774,9 @@ class TelegramAdapter(ChannelAdapter):
             message_id=message_id,
             broadcast_mention=broadcast_mentioned(self.platform, text),
             attachments=attachments,
+            locale="ru"
+            if from_user.get("language_code") in (None, "", "ru", "en")
+            else str(from_user["language_code"]),
         )
 
     @staticmethod

@@ -213,7 +213,9 @@ function TemplateRow({
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-medium">{template.name}</span>
           {template.budget_usd !== null ? (
-            <Badge variant="outline">{t("budget", { amount: template.budget_usd })}</Badge>
+            <Badge variant="outline" className="max-w-full whitespace-normal">
+              {t("budget", { amount: template.budget_usd })}
+            </Badge>
           ) : null}
         </div>
         <p className="text-muted-foreground text-sm">{template.description}</p>
@@ -221,7 +223,7 @@ function TemplateRow({
         {/* Named the way the Toolbox names them, not by registry id. */}
         <div className="flex flex-wrap gap-1.5">
           {template.capabilities.map((id) => (
-            <Badge key={id} variant="secondary">
+            <Badge key={id} variant="secondary" className="max-w-full whitespace-normal">
               {guide(id)?.name ?? id}
             </Badge>
           ))}

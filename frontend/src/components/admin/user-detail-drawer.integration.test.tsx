@@ -93,7 +93,7 @@ describe("what the drawer answers", () => {
     mount();
 
     const membership = await screen.findByText("Acme");
-    expect(membership.closest("li")).toHaveTextContent("builder");
+    expect(membership.closest("li")).toHaveTextContent("Builder");
   });
 
   it("links an organization to its admin detail page", async () => {

@@ -146,7 +146,7 @@ describe("the directory mappings page", () => {
 
     expect(await screen.findByText(DN)).toHaveClass("font-mono");
     const finance = screen.getByText(DN).closest("tr") as HTMLElement;
-    expect(within(finance).getByText("member")).toBeInTheDocument();
+    expect(within(finance).getByText("Member")).toBeInTheDocument();
     expect(within(finance).getByText("Finance")).toBeInTheDocument();
     expect(
       within(screen.getByText("engineering").closest("tr") as HTMLElement).getByText("No group"),
@@ -270,9 +270,9 @@ describe("the directory mappings page", () => {
 
     await userEvent.click(within(dialog).getByLabelText("Role"));
     const offered = screen.getAllByRole("option").map((option) => option.textContent?.trim());
-    expect(offered).toEqual(assignableRoles(ROLE_CATALOG, "owner"));
-    expect(offered).not.toContain("owner");
-    await userEvent.click(screen.getByRole("option", { name: "operator" }));
+    expect(offered).toEqual(assignableRoles(ROLE_CATALOG, "owner").map((r) => r[0]!.toUpperCase() + r.slice(1)));
+    expect(offered).not.toContain("Owner");
+    await userEvent.click(screen.getByRole("option", { name: "Operator" }));
     await choose(within(dialog).getByLabelText("Group"), "Finance");
     await userEvent.click(within(dialog).getByRole("button", { name: "Add" }));
 

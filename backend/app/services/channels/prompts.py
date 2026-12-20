@@ -68,6 +68,13 @@ from app.services.channels.formatting import (
     WAITS_FOR_A_PERSON,
 )
 from app.services.channels.handback import for_the_run, notice_key
+from app.services.channels.i18n import (
+    DEFAULT_LOCALE,
+    locale_or_default,
+    member_locale,
+    phrase,
+    sender_locale,
+)
 from app.services.channels.identity_scope import identity_scope, vouch_requires_manual_link
 from app.services.channels.ingress import conversation_queue
 from app.services.channels.live_reply import with_preview_links
@@ -89,6 +96,37 @@ LINK_FIRST = LINK_ACCOUNT_INSTRUCTION
 NOT_YOURS = "Only somebody who may approve tool calls can decide this one."
 NOT_ASKED = "This question was asked of somebody else."
 TYPE_IT = "Or reply here with your own answer."
+_RU_APPROVE = "Подтвердить"
+_RU_REJECT = "Отклонить"
+_RU_SKIP = "Пропустить"
+_RU_DONE = "Готово"
+_RU_NOT_YOURS = "Подтвердить или отклонить это действие может только сотрудник с соответствующими правами."
+_RU_NOT_ASKED = "Этот вопрос адресован другому сотруднику."
+_RU_TYPE_IT = "Или напишите свой вариант ответа сообщением в чат."
+
+
+async def _korra_prompt_locale(
+    db: AsyncSession, user_id: UUID | None, platform: str, reported: str | None = None
+) -> str:
+    fallback = reported if reported and reported != "en" else ("ru" if platform == "telegram" else reported)
+    if not isinstance(db, AsyncSession):
+        return locale_or_default(fallback)
+    try:
+        return await member_locale(db, user_id, fallback)
+    except TypeError:
+        return locale_or_default(fallback)
+
+
+async def _korra_press_locale(
+    db: AsyncSession, bot: ChannelBot, platform: str, platform_user_id: str, reported: str | None = None
+) -> str:
+    fallback = reported if reported and reported != "en" else ("ru" if platform == "telegram" else reported)
+    if not isinstance(db, AsyncSession):
+        return locale_or_default(fallback)
+    try:
+        return await sender_locale(db, bot, platform, platform_user_id, fallback)
+    except TypeError:
+        return locale_or_default(fallback)
 NOBODY = UUID(int=0)
 _SUMMARY_SHOWN = 200
 """How much of a gated call's telling argument the approval message quotes."""
@@ -295,6 +333,7 @@ def approval_text(
     account: str | None = None,
     *,
     product: str = PRODUCT_NAME,
+    locale: str = DEFAULT_LOCALE,
 ) -> str:
     """The approval message: what the agent wants to do, what about and where it goes.
 
@@ -316,13 +355,21 @@ def approval_text(
                     if len(preview) > _SUMMARY_SHOWN:
                         preview = f"{preview[: _SUMMARY_SHOWN - 1]}…"
                     details.append(f"{label}: {html.escape(preview, quote=False)}")
+        if locale == "ru":
+            acting = f" (аккаунт *{account}*)" if account else ""
+            about = "\n" + "\n".join(details) if details else " Подробности вызова в веб-кабинете."
+            return f"Требуется подтверждение: *отправка сообщения в Slack*{acting}.{about}"
         acting = f" as *{account}*" if account else ""
         about = "\n" + "\n".join(details) if details else " See the call details in the console."
         return f"I need your approval to *post a Slack message*{acting}.{about}"
     summary = call_summary(args)
     about = f": {_literal(summary)}" if summary else "."
-    acting = f" as {_literal(account)}" if account else ""
-    asked = f"I need your approval to *{call_action(tool_name, product=product)}*{acting}{about}"
+    if locale == "ru":
+        acting = f" (аккаунт {_literal(account)})" if account else ""
+        asked = f"Требуется подтверждение: *{call_action(tool_name, product=product)}*{acting}{about}"
+    else:
+        acting = f" as {_literal(account)}" if account else ""
+        asked = f"I need your approval to *{call_action(tool_name, product=product)}*{acting}{about}"
     where = [(key, value) for key, value in call_destinations(args) if value != summary]
     said: list[str] = []
     for key, value in where:
@@ -332,8 +379,9 @@ def approval_text(
         said.append(part)
     left = len(where) - len(said)
     if left:
-        said.append(f"{left} more in the console")
-    return f"{asked}\nWhere it goes: {', '.join(said)}" if said else asked
+        said.append(f"ещё {left} в веб-кабинете" if locale == "ru" else f"{left} more in the console")
+    prefix = "Куда отправится" if locale == "ru" else "Where it goes"
+    return f"{asked}\n{prefix}: {', '.join(said)}" if said else asked
 
 
 def _parked_calls(run: AgentRun) -> list[str]:
@@ -363,7 +411,11 @@ def _sayer(
     return say
 
 
-def _picked_so_far(picked: list[str]) -> str:
+def _picked_so_far(picked: list[str], locale: str = DEFAULT_LOCALE) -> str:
+    if locale == "ru":
+        if not picked:
+            return f"Пока ничего не выбрано. Отметьте нужные варианты и нажмите «{_RU_DONE}»."
+        return f"Выбрано: {', '.join(picked)}. Нажмите «{_RU_DONE}», когда закончите."
     if not picked:
         return f"Nothing picked yet. Choose one or more, then press {DONE}."
     return f"Picked: {', '.join(picked)}. Press {DONE} when that is all."
@@ -422,6 +474,7 @@ class ChannelPrompts:
         )
         adapter = get_adapter(platform)
         token = unseal_bot_token(bot)
+        locale = await _korra_prompt_locale(self.db, run.user_id, platform)
         # A call is answered once all its rows are, so a second set of rows for the
         # same approval or question would leave the run waiting on answers nobody can give.
         existing = await channel_prompt_repo.for_run(self.db, run_id=run.id, bot_id=bot.id)
@@ -449,7 +502,7 @@ class ChannelPrompts:
                     platform_chat_id=platform_chat_id,
                     kind=APPROVAL,
                     approval_id=call.id,
-                    choices=[APPROVE, REJECT],
+                    choices=[_RU_APPROVE, _RU_REJECT] if locale == "ru" else [APPROVE, REJECT],
                 )
             elif prompt.answered_at is not None or not resend:
                 continue
@@ -458,8 +511,11 @@ class ChannelPrompts:
                 self._message(
                     bot,
                     prompt,
-                    approval_text(call.tool_name, call.tool_args, call.account, product=product),
+                    approval_text(
+                        call.tool_name, call.tool_args, call.account, product=product, locale=locale
+                    ),
                     skippable=False,
+                    locale=locale,
                 ),
             )
         for parked in await self.runner.parked_questions(reader, run):
@@ -486,11 +542,16 @@ class ChannelPrompts:
                         continue
                     offered.append(prompt)
                     heading = f"*{question.header}* - " if question.header else ""
-                    typed = f"\n{TYPE_IT}" if prompt.allow_custom else ""
+                    type_hint = _RU_TYPE_IT if locale == "ru" else TYPE_IT
+                    typed = f"\n{type_hint}" if prompt.allow_custom else ""
                     await adapter.send_prompt(
                         token,
                         self._message(
-                            bot, prompt, f"{heading}{question.question}{typed}", skippable=True
+                            bot,
+                            prompt,
+                            f"{heading}{question.question}{typed}",
+                            skippable=True,
+                            locale=locale,
                         ),
                     )
             except Exception:
@@ -502,9 +563,18 @@ class ChannelPrompts:
 
     @staticmethod
     def _message(
-        bot: ChannelBot, prompt: ChannelPrompt, text: str, *, skippable: bool
+        bot: ChannelBot,
+        prompt: ChannelPrompt,
+        text: str,
+        *,
+        skippable: bool,
+        locale: str = DEFAULT_LOCALE,
     ) -> PromptMessage:
-        styles = {APPROVE: "primary", REJECT: "danger"} if prompt.kind == APPROVAL else {}
+        styles = (
+            {APPROVE: "primary", _RU_APPROVE: "primary", REJECT: "danger", _RU_REJECT: "danger"}
+            if prompt.kind == APPROVAL
+            else {}
+        )
         choices = [
             ChannelChoice(
                 label=label, value=press_value(prompt.id.hex, index), style=styles.get(label)
@@ -513,9 +583,11 @@ class ChannelPrompts:
         ]
         if prompt.multi_select:
             done = press_value(prompt.id.hex, len(prompt.choices))
-            choices.append(ChannelChoice(label=DONE, value=done, style="primary"))
+            done_label = _RU_DONE if locale == "ru" else DONE
+            choices.append(ChannelChoice(label=done_label, value=done, style="primary"))
         if skippable:
-            choices.append(ChannelChoice(label=SKIP, value=press_value(prompt.id.hex, None)))
+            skip_label = _RU_SKIP if locale == "ru" else SKIP
+            choices.append(ChannelChoice(label=skip_label, value=press_value(prompt.id.hex, None)))
         return PromptMessage(
             platform_chat_id=prompt.platform_chat_id,
             text=text,
@@ -561,23 +633,37 @@ class ChannelPrompts:
         if prompt.answered_at is not None:
             return
         say = _sayer(adapter, token, bot, prompt.platform_chat_id)
+        press_loc = await _korra_press_locale(
+            self.db, bot, press.platform, press.platform_user_id, press.locale
+        )
         ctx = await linked_member(self.db, bot, press.platform, press.platform_user_id)
         if ctx is None:
-            await say(LINK_FIRST)
+            await say(phrase("link.instruction", "ru") if press_loc == "ru" else LINK_FIRST)
             return
         if prompt.multi_select and choice is not None and choice < len(prompt.choices):
             try:
                 picked = await self._toggle(ctx, prompt, choice)
             except AppException as exc:
                 await self._close_if_decided_elsewhere(ctx, prompt)
-                await say(exc.message)
+                msg = (
+                    _RU_NOT_ASKED
+                    if press_loc == "ru" and exc.message == NOT_ASKED
+                    else exc.message
+                )
+                await say(msg)
                 return
             if adapter.buttons_outlive_a_press:
-                await say(_picked_so_far(picked))
+                await say(_picked_so_far(picked, locale=press_loc))
             else:
                 await adapter.send_prompt(
                     token,
-                    self._message(bot, prompt, _picked_so_far(picked), skippable=True),
+                    self._message(
+                        bot,
+                        prompt,
+                        _picked_so_far(picked, locale=press_loc),
+                        skippable=True,
+                        locale=press_loc,
+                    ),
                 )
             return
         if in_chat_queue:
@@ -649,9 +735,14 @@ class ChannelPrompts:
             # on the bot's own server, which only a prepared adapter knows.
             adapter.prepare_connection(str(bot.id), api_base_url=bot.api_base_url, app_token=None)
         token = unseal_bot_token(bot)
+        press_loc = await _korra_press_locale(
+            self.db, bot, press.platform, press.platform_user_id, press.locale
+        )
         ctx = await linked_member(self.db, bot, press.platform, press.platform_user_id)
         if ctx is None:
-            await _sayer(adapter, token, bot, prompt.platform_chat_id)(LINK_FIRST)
+            await _sayer(adapter, token, bot, prompt.platform_chat_id)(
+                phrase("link.instruction", "ru") if press_loc == "ru" else LINK_FIRST
+            )
             return
         await self._take_press(bot, prompt, press, choice, ctx=ctx, token=token)
 
@@ -667,13 +758,20 @@ class ChannelPrompts:
     ) -> None:
         """Settle the prompt by the press, take its buttons off, and continue the run."""
         adapter = get_adapter(press.platform)
+        press_loc = await _korra_prompt_locale(self.db, ctx.user_id, press.platform, press.locale)
         try:
             segment = await self._settle(ctx, prompt, choice)
         except AppException as exc:
             await self._close_if_decided_elsewhere(ctx, prompt)
-            await _sayer(adapter, token, bot, prompt.platform_chat_id)(exc.message)
+            msg = exc.message
+            if press_loc == "ru":
+                if msg == NOT_YOURS:
+                    msg = _RU_NOT_YOURS
+                elif msg == NOT_ASKED:
+                    msg = _RU_NOT_ASKED
+            await _sayer(adapter, token, bot, prompt.platform_chat_id)(msg)
             return
-        await adapter.settle_prompt(token, press, self._chosen(prompt))
+        await adapter.settle_prompt(token, press, self._chosen(prompt, locale=press_loc))
         if segment is not None:
             await self.deliver(
                 bot,
@@ -733,7 +831,8 @@ class ChannelPrompts:
             return True
         if segment is None:
             # The call has more questions still open; this one is taken.
-            await say(self._chosen(prompt))
+            reply_loc = await _korra_prompt_locale(self.db, ctx.user_id, platform)
+            await say(self._chosen(prompt, locale=reply_loc))
             return True
         await self.deliver(
             bot, platform=platform, platform_chat_id=platform_chat_id, segment=segment
@@ -1069,9 +1168,19 @@ class ChannelPrompts:
         return picked
 
     @staticmethod
-    def _chosen(prompt: ChannelPrompt) -> str:
+    def _chosen(prompt: ChannelPrompt, locale: str = DEFAULT_LOCALE) -> str:
         """What the pressed message reads once its buttons are gone."""
         answer = prompt.answer or {}
+        if locale == "ru":
+            if prompt.kind == APPROVAL:
+                return "Подтверждено." if answer.get("approved") else "Отклонено."
+            typed = answer.get("answer")
+            if isinstance(typed, str) and typed:
+                return f"Ответ: {typed}"
+            selected = answer.get("selected")
+            if not isinstance(selected, list) or not selected:
+                return "Пропущено."
+            return f"Ответ: {', '.join(str(label) for label in selected)}"
         if prompt.kind == APPROVAL:
             return "Approved." if answer.get("approved") else "Rejected."
         typed = answer.get("answer")

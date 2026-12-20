@@ -14,7 +14,7 @@ export const locales = [
   "fr",
   "nl",
   "pt",
-  "uk",
+  "uk", "ru",
   "vi",
   "zh-hans",
   "zh-hant",

@@ -41,6 +41,8 @@ const SCOPE_VARIANT: Record<PermissionScope, "default" | "secondary" | "outline"
 
 export default function RolesPage() {
   const t = useTranslations("pages.orgs");
+  const tRoles = useTranslations("dashboard.widgets.members.roles");
+  const roleLabel = (r: string) => (tRoles.has(r) ? tRoles(r) : r);
   const tc = useTranslations("common");
   const tr = useTranslations("roleSummary");
   const matrixId = useId();
@@ -48,7 +50,7 @@ export default function RolesPage() {
   const [roleFilter, setRoleFilter] = useState<string | null>(null);
   const { catalog, isLoading } = useRoleCatalog();
   const { role, customRoleId, customRoleName, isAppAdmin } = usePermissions();
-  const myRole = customRoleName ?? role.charAt(0).toUpperCase() + role.slice(1);
+  const myRole = customRoleName ?? roleLabel(role);
   const currentKey = heldRoleKey({ role, custom_role_id: customRoleId });
   const catalogRoles = catalog?.roles;
   const shown = usePermissionRows(catalog?.all_permissions ?? [], query);
@@ -88,7 +90,7 @@ export default function RolesPage() {
                 !role.custom_role_id && "capitalize",
               )}
             >
-              {role.name}
+              {role.custom_role_id ? role.name : roleLabel(role.name)}
             </SelectItem>
           ))}
         </SelectContent>
@@ -157,7 +159,7 @@ export default function RolesPage() {
                 className="grid gap-1 py-3 first:pt-0 last:pb-0 sm:grid-cols-[9rem_1fr] sm:items-baseline sm:gap-4"
               >
                 <span className="flex items-center gap-2 text-sm font-medium capitalize">
-                  {role.name}
+                  {roleLabel(role.name)}
                   {roleKey(role) === currentKey && <Badge variant="secondary">{tr("you")}</Badge>}
                 </span>
                 {ROLE_SUMMARY.has(role.name) && (
@@ -237,7 +239,7 @@ export default function RolesPage() {
                           !role.custom_role_id && "capitalize",
                         )}
                       >
-                        {role.name}
+                        {role.custom_role_id ? role.name : roleLabel(role.name)}
                       </th>
                     ))}
                   </tr>
