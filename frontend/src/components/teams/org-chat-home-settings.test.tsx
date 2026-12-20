@@ -1,3 +1,4 @@
+// KORRA OS: managed web distribution
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -149,17 +150,17 @@ it("keeps unrelated controls mounted and enabled while a cost write waits, then 
   ]);
   const invalidate = vi.spyOn(client, "invalidateQueries");
   mount(client);
-  const invitation = screen.getByRole("switch", { name: "Desktop app invitation" });
+  const suggestions = screen.getByRole("switch", { name: "Prompt suggestions" });
   const cost = screen.getByRole("combobox", { name: "Who sees costs in chat" });
   await userEvent.click(cost);
   await userEvent.click(screen.getByRole("option", { name: "Nobody in chat" }));
   await waitFor(() => expect(cost).toBeDisabled());
-  expect(screen.getByRole("switch", { name: "Desktop app invitation" })).toBe(invitation);
-  expect(invitation).toBeEnabled();
+  expect(screen.getByRole("switch", { name: "Prompt suggestions" })).toBe(suggestions);
+  expect(suggestions).toBeEnabled();
   expect(screen.getByRole("switch", { name: "Prompt suggestions" })).toBeEnabled();
 
-  await userEvent.click(invitation);
-  await waitFor(() => expect(invitation).toBeDisabled());
+  await userEvent.click(suggestions);
+  await waitFor(() => expect(suggestions).toBeDisabled());
   expect(cost).toBeDisabled();
   expect(apiClient.patch).toHaveBeenCalledTimes(1);
   await act(async () => response.resolve({ id: "org-one", chat_cost_visibility: "nobody" }));
@@ -167,11 +168,11 @@ it("keeps unrelated controls mounted and enabled while a cost write waits, then 
   expect(apiClient.patch).toHaveBeenNthCalledWith(
     2,
     "/orgs/org-one",
-    { console_notices: { desktop_install_prompt: false } },
+    { chat_home_defaults: { starters: false } },
     { headers: { "X-Organization-Id": "org-one" } },
   );
   await waitFor(() => expect(cost).toBeEnabled());
-  expect(screen.getByRole("switch", { name: "Desktop app invitation" })).toBe(invitation);
+  expect(screen.getByRole("switch", { name: "Prompt suggestions" })).toBe(suggestions);
   expect(client.getQueryData(qk.organizations.list())).toEqual([
     { id: "org-one", name: "Keep this name", chat_cost_visibility: "nobody" },
     otherOrg,
@@ -193,13 +194,13 @@ it("refuses a queued write after switching organizations", async () => {
   mount();
   await userEvent.click(screen.getByRole("combobox", { name: "Who sees costs in chat" }));
   await userEvent.click(screen.getByRole("option", { name: "Nobody in chat" }));
-  await userEvent.click(screen.getByRole("switch", { name: "Desktop app invitation" }));
+  await userEvent.click(screen.getByRole("switch", { name: "Prompt suggestions" }));
   expect(apiClient.patch).toHaveBeenCalledTimes(1);
   act(() => useOrgStore.setState({ activeOrgId: "org-two" }));
   await act(async () => response.resolve({ id: "org-one" }));
   await waitFor(() => expect(env.error).toHaveBeenCalled());
   expect(apiClient.patch).toHaveBeenCalledTimes(1);
-  expect(screen.queryByRole("switch", { name: "Desktop app invitation" })).toBeNull();
+  expect(screen.queryByRole("switch", { name: "Prompt suggestions" })).toBeNull();
 });
 
 it("refreshes discovery catalogs only for role defaults and retains its save callback across a queued cost change", async () => {

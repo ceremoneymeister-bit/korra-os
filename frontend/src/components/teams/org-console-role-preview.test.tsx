@@ -1,3 +1,4 @@
+// KORRA OS: managed web distribution
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
@@ -54,9 +55,7 @@ it("opens a complete role-default preview without fetching anyone's content", as
   expect(within(dialog).queryByRole("heading", { name: "Spend" })).toBeNull();
   expect(within(dialog).getByText("Up to 1 approved entry")).toBeVisible();
   expect(within(dialog).getByText("Only visible installed skills")).toBeVisible();
-  const notices = within(dialog).getByRole("region", { name: "Product prompts" });
-  expect(within(notices).getByText("Hidden")).toBeVisible();
-  expect(within(notices).getByText("Shown")).toBeVisible();
+  expect(within(dialog).queryByRole("region", { name: "Product prompts" })).toBeNull();
   expect(fetch).not.toHaveBeenCalled();
   await userEvent.keyboard("{Escape}");
   expect(screen.queryByRole("dialog")).toBeNull();

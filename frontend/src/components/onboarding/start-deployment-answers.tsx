@@ -1,3 +1,4 @@
+// KORRA OS: managed web distribution
 "use client";
 
 import Link from "next/link";
@@ -7,7 +8,6 @@ import {
   Mail,
   LockKeyhole,
   Building2,
-  Smartphone,
   Mic,
   ShieldCheck,
   Palette,
@@ -175,7 +175,6 @@ export function DeploymentExtras({ maintenance, orgId }: { maintenance: boolean;
         [
           [Palette, "branding", "/admin/settings?section=identity"],
           ...(orgId ? ([[Mic, "voice", `/orgs/${orgId}/members?tab=voice`]] as const) : []),
-          [Smartphone, "mobile", "/admin/settings?section=services"],
           [ShieldCheck, "maintenance", "/admin/settings?section=notices"],
         ] as const
       ).map(([Icon, name, href]) => (
@@ -184,7 +183,7 @@ export function DeploymentExtras({ maintenance, orgId }: { maintenance: boolean;
             <Icon aria-hidden />
             <h3>{t(`${name}Title`)}</h3>
           </div>
-          <p>{t(`${name}Body`)}</p>
+          {name !== "maintenance" && <p>{t(`${name}Body`)}</p>}
           <Link href={href} target="_blank" rel="noopener noreferrer">
             {t("openSettings")}
           </Link>

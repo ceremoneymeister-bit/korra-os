@@ -1,12 +1,8 @@
-import { Suspense } from "react";
+// KORRA OS: managed web distribution
+import { redirect } from "next/navigation";
+import { ROUTES } from "@/lib/constants";
 
-import { PairDevice } from "@/components/mobile/pair-device";
-
-/** Where the mobile app sends its webview with a scanned pairing code (#2097). */
-export default function PairPage() {
-  return (
-    <Suspense fallback={null}>
-      <PairDevice />
-    </Suspense>
-  );
+export default async function MobileRedirect({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  redirect(`/${encodeURIComponent(locale)}${ROUTES.LOGIN}`);
 }

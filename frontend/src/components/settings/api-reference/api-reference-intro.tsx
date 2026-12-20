@@ -1,9 +1,9 @@
+// KORRA OS: managed web distribution
 "use client";
 
-import { BookOpen, Download } from "lucide-react";
+import { Download } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { DOCS } from "@/lib/constants";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CopyCode } from "@/components/settings/copy-code";
 
@@ -43,15 +43,6 @@ export function ApiReferenceIntro({
         </div>
       </div>
       <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
-        <a
-          href={DOCS.API_KEYS}
-          target="_blank"
-          rel="noreferrer"
-          className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 underline underline-offset-2"
-        >
-          <BookOpen className="h-3.5 w-3.5" aria-hidden />
-          {t("guide")}
-        </a>
         <a
           href="/api/public/openapi.json"
           download="agenticos-openapi.json"

@@ -1,3 +1,4 @@
+// KORRA OS: managed web distribution
 "use client";
 
 import { useId } from "react";
@@ -11,25 +12,6 @@ import { SECONDARY_CONTROL } from "@/components/ui/control-styles";
 import { cn } from "@/lib/utils";
 
 type Source = "own" | "agenticos";
-const BRIDGE_ACCESS_EMAIL = "kacper.wlodarczyk@vstorm.co";
-
-function BridgeAccessRequest() {
-  const t = useTranslations("pages.vault.connectedAccounts.setup");
-  return (
-    <p className="text-muted-foreground text-sm">
-      {t.rich("bridgeRequestAccess", {
-        contact: () => (
-          <a
-            href={`mailto:${BRIDGE_ACCESS_EMAIL}`}
-            className="text-foreground underline underline-offset-4"
-          >
-            {BRIDGE_ACCESS_EMAIL}
-          </a>
-        ),
-      })}
-    </p>
-  );
-}
 
 export function AccountCredentialsSource({
   value,
@@ -45,7 +27,6 @@ export function AccountCredentialsSource({
   const t = useTranslations("pages.vault.connectedAccounts.setup");
   const id = useId();
   const available = bridgeStatus === "ready";
-  const requestAccess = bridgeStatus === "disabled" || bridgeStatus === "unconfigured";
   return (
     <fieldset className="space-y-2">
       <legend className="mb-2 text-sm font-medium">{t("credentialsSource")}</legend>
@@ -107,7 +88,6 @@ export function AccountCredentialsSource({
       {value === "agenticos" && (
         <p className="text-muted-foreground pt-1 text-xs leading-relaxed">{t("bridgePrivacy")}</p>
       )}
-      {value === "agenticos" && requestAccess && <BridgeAccessRequest />}
     </fieldset>
   );
 }

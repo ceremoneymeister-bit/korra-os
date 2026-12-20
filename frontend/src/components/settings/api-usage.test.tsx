@@ -1,3 +1,4 @@
+// KORRA OS: managed web distribution
 import { render, screen } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { describe, expect, it } from "vitest";
@@ -19,9 +20,6 @@ describe("ApiUsage", () => {
       "href",
       "/settings/api-keys/reference",
     );
-    expect(screen.getByRole("link", { name: "How to call the API" })).toHaveAttribute(
-      "href",
-      expect.stringContaining("/api/#organization-api-keys"),
-    );
+    expect(screen.queryByRole("link", { name: "How to call the API" })).toBeNull();
   });
 });

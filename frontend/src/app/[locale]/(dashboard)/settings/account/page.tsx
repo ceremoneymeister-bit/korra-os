@@ -1,10 +1,8 @@
+// KORRA OS: managed web distribution
 "use client";
 
 import { AssistantSettings } from "@/components/assistant/assistant-settings";
 
-import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
-import { ROUTES } from "@/lib/constants";
 import { useState } from "react";
 import { Lock } from "lucide-react";
 import { toast } from "sonner";
@@ -40,7 +38,6 @@ export default function AccountSettingsPage() {
   const tErrors = useTranslations("errors");
 
   const t = useTranslations("pages.settings");
-  const nav = useTranslations("nav");
   const tf = useTranslations("settingsFold");
   // Changing a password is rare: one row with a button until somebody means to.
   const [changingPassword, setChangingPassword] = useState(false);
@@ -166,7 +163,7 @@ export default function AccountSettingsPage() {
         )}
       </SectionCard>
       <ActiveSessions framed />
-      <SettingsFold title={tf("accountMoreTitle")} summary={tf("accountMoreSummary")}>
+      <SettingsFold title={tf("accountMoreTitle")} summary={t("signOutEverywhere")}>
         <SectionCard
           framed
           title={t("signOutEverywhere")}
@@ -209,19 +206,6 @@ export default function AccountSettingsPage() {
         <PreConfirmationReview />
         <SecurityActivitySection />
         <BlockedMembersSection />
-        <SectionCard
-          framed
-          title={nav("mobileApp")}
-          description={t("mobileAccountHint")}
-          action={
-            <Button asChild variant="outline">
-              <Link href={ROUTES.SETTINGS_MOBILE}>
-                {t("openMobileApp")}
-                <ArrowUpRight aria-hidden className="size-4" />
-              </Link>
-            </Button>
-          }
-        />
 
         <AssistantSettings />
       </SettingsFold>

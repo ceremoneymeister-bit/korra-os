@@ -1,3 +1,4 @@
+// KORRA OS: managed web distribution
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { NextIntlClientProvider } from "next-intl";
@@ -33,10 +34,7 @@ describe("McpConnect", () => {
       "aria-checked",
       "true",
     );
-    expect(screen.getByRole("link", { name: "What the MCP server can do" })).toHaveAttribute(
-      "href",
-      expect.stringContaining("/mcp/#agenticos-as-an-mcp-server"),
-    );
+    expect(screen.queryByRole("link", { name: "What the MCP server can do" })).toBeNull();
   });
 
   it("switches every snippet to the API key", async () => {

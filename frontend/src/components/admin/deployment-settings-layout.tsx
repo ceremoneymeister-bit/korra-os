@@ -1,3 +1,4 @@
+// KORRA OS: managed web distribution
 "use client";
 
 import { useState, type ReactNode } from "react";
@@ -53,6 +54,8 @@ export function DeploymentSettingsLayout({
   ...content
 }: Props) {
   const t = useTranslations("pages.adminSettingsLayout");
+  const diagnostics = useTranslations("pages.adminDiagnostics");
+  const label = (id: Section) => (id === "operations" ? diagnostics("title") : t(id));
   const tc = useTranslations("common");
   const tBar = useTranslations("settingsSaveBar");
   const tStart = useTranslations("start.administration");
@@ -106,7 +109,7 @@ export function DeploymentSettingsLayout({
         <SectionPicker
           label={t("title")}
           active={active}
-          sections={SECTIONS.map((section) => ({ ...section, label: t(section.id) }))}
+          sections={SECTIONS.map((section) => ({ ...section, label: label(section.id) }))}
           onChange={changeSection}
           className="md:hidden"
         />
@@ -114,7 +117,7 @@ export function DeploymentSettingsLayout({
           {SECTIONS.map(({ id, icon: Icon }) => (
             <TabsTrigger key={id} value={id} data-tour={`deployment-${id}-tab`} className="gap-2">
               <Icon className="size-4 shrink-0" aria-hidden />
-              {t(id)}
+              {label(id)}
             </TabsTrigger>
           ))}
         </TabsList>

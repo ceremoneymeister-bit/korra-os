@@ -1,5 +1,5 @@
+// KORRA OS: managed web distribution
 import { DiagnosticsPresence } from "@/components/layout/diagnostics-presence";
-import { ReleaseNotes } from "@/components/layout/release-notes";
 import { Suspense } from "react";
 
 import { AddToAgentPrompt } from "@/components/agents/add-to-agent";
@@ -23,7 +23,7 @@ import { OrganizationMfaGate } from "@/components/layout/mfa-policy-gate";
 import { AuthGuard } from "@/components/layout/auth-guard";
 import { CommandPalette } from "@/components/layout/command-palette";
 import { ImpersonationBanner } from "@/components/layout/impersonation-banner";
-import { InstallPrompt } from "@/components/layout/install-prompt";
+import { SuppressInstallPrompt } from "@/components/layout/install-prompt";
 import { OfflineBanner } from "@/components/layout/offline-banner";
 import { StaleReadBanner } from "@/components/layout/stale-read-banner";
 import { LiveUpdates } from "@/components/live-updates/live-updates";
@@ -65,7 +65,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       <CustomIconsProvider>
         <CurrencyProvider>
           <ConsoleExperienceProvider>
-            <ReleaseNotes />
             <OnScreenKeyboard />
             {/* As tall as what can be seen, keyboard and address bar included -
             see `useOnScreenKeyboard`; `100dvh` until it has measured. */}
@@ -80,7 +79,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               <DeploymentNotices />
               <OfflineBanner />
               <StaleReadBanner />
-              <InstallPrompt />
+              <SuppressInstallPrompt />
               {/* The column and the content scroll independently, which is the point
             of a persistent sidebar: navigation stays put while a long run list
             moves under it. */}

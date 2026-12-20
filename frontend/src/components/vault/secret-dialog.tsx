@@ -1,3 +1,4 @@
+// KORRA OS: managed web distribution
 "use client";
 
 import { isChatGPTSignInKind } from "@/types/secrets";
@@ -523,7 +524,7 @@ export function AddSecretDialog({
                   </Label>{" "}
                   <ContextHelp>
                     {chosen?.description ?? t("namingServiceWhatLets")}
-                    {chosen?.help_url && (
+                    {chosen?.help_url && !/^https?:\/\/vstorm-co\.github\.io\/agenticos(?:\/|$)/i.test(chosen.help_url) && (
                       <>
                         {" "}
                         <a

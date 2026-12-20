@@ -1,3 +1,4 @@
+// KORRA OS: managed web distribution
 "use client";
 
 import { useRef, useState } from "react";
@@ -6,7 +7,6 @@ import { useFormatter, useTranslations } from "next-intl";
 
 import { ArtifactThemeToggle } from "@/components/artifacts/artifact-theme-toggle";
 import { ArtifactFrameView } from "@/components/artifacts/artifact-frame";
-import { AgenticosAttribution } from "@/components/shared/agenticos-attribution";
 import { Button, FormField, Input } from "@/components/ui";
 import { useAskingGate } from "@/hooks/use-artifact-actions";
 import { usePublicArtifactUnlock } from "@/hooks/use-artifacts";
@@ -88,9 +88,6 @@ export function OpenedArtifact({
             bridge={{ frame, onLoad: dismiss, asking }}
           />
         )}
-        <div className="pointer-events-none absolute right-3 bottom-3 left-3 flex justify-end sm:left-auto">
-          <AgenticosAttribution visible={artifact.show_agenticos_attribution} />
-        </div>
       </div>
       <SentToForm sent={sent} onClose={dismiss} />
     </main>

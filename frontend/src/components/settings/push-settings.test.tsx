@@ -1,3 +1,4 @@
+// KORRA OS: managed web distribution
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -70,7 +71,8 @@ describe("PushSettings", () => {
     unmount();
     env.state.mockImplementation(async () => "unsupported");
     render(<PushSettings />);
-    expect(await screen.findByText(/add AgenticOS to the Home Screen/)).toBeInTheDocument();
+    await waitFor(() => expect(env.state).toHaveBeenCalledTimes(2));
+    expect(screen.queryByText(/add AgenticOS to the Home Screen/)).toBeNull();
   });
 
   it("shows a failure, and treats an unreadable state as off", async () => {

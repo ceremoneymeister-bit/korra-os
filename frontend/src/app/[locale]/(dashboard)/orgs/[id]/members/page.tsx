@@ -1,3 +1,4 @@
+// KORRA OS: managed web distribution
 "use client";
 
 import { OnboardingStatusCell } from "@/components/onboarding/onboarding-status-cell";
@@ -14,7 +15,6 @@ import {
   OrgApprovalWaiver,
   OrgRoutineTrust,
   OrgAssistant,
-  OrgPublicAttribution,
   OrgPublicLiveData,
   OrgProactivity,
   OrgSystemAgents,
@@ -440,7 +440,6 @@ export default function OrgMembersPage({ params }: PageProps) {
           {org && <OrgAgentsPerChat org={org} />}
           {org && <OrgAttachmentReader org={org} />}
           {org && <OrgRoutineTrust org={org} />}
-          {org && <OrgPublicAttribution org={org} />}
           {org && <OrgPublicLiveData org={org} />}
         </SettingsDrafts>
       </section>

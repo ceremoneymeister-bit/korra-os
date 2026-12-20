@@ -1,3 +1,4 @@
+// KORRA OS: managed web distribution
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
@@ -75,9 +76,6 @@ it.each(["disabled", "unconfigured"] as const)(
       />,
     );
     expect(screen.getByRole("radio", { name: /Use your own credentials/ })).toBeEnabled();
-    expect(screen.getByRole("link", { name: "kacper.wlodarczyk@vstorm.co" })).toHaveAttribute(
-      "href",
-      "mailto:kacper.wlodarczyk@vstorm.co",
-    );
+    expect(screen.queryByRole("link", { name: "kacper.wlodarczyk@vstorm.co" })).toBeNull();
   },
 );

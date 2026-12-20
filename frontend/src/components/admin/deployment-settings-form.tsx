@@ -1,3 +1,4 @@
+// KORRA OS: managed web distribution
 "use client";
 
 import { useState, type ReactNode } from "react";
@@ -10,12 +11,9 @@ import { useTranslations } from "next-intl";
 import { DeploymentSettingsLayout } from "@/components/admin/deployment-settings-layout";
 import { CurrencySettingsEditor } from "./currency-settings";
 import { validCurrencySettings } from "@/lib/currency-api";
-import { DeploymentUpdatesCard } from "@/components/admin/deployment-updates-card";
 import { DiagnosticsCard } from "@/components/admin/diagnostics-card";
-import { ApnsKeyCard } from "@/components/admin/apns-key-card";
 import { useSignInProviders } from "@/components/auth/oauth-buttons";
 import { ConsoleNavigationSelection } from "@/components/settings/console-navigation-controls";
-import { ConsoleNoticeControls } from "@/components/settings/console-notice-controls";
 import { CONFIGURABLE_NAVIGATION_GROUPS } from "@/lib/nav-sections";
 import { ChatHomeControls } from "@/components/settings/chat-home-controls";
 import {
@@ -524,16 +522,6 @@ export function DeploymentSettingsForm({ onContinue }: { onContinue?: () => void
                     }
                   />
                 </SettingsRow>
-                <SettingsRow>
-                  <ConsoleNoticeControls
-                    mode="availability"
-                    value={draft.console_availability ?? undefined}
-                    disabled={save.isPending || isLoading}
-                    onChange={(changes) =>
-                      set("console_availability", { ...draft.console_availability, ...changes })
-                    }
-                  />
-                </SettingsRow>
               </SectionCard>
               <SectionCard
                 framed
@@ -896,12 +884,10 @@ export function DeploymentSettingsForm({ onContinue }: { onContinue?: () => void
               onChange={(accept) => set("dictation_compressed_audio", accept)}
             />
 
-            <ApnsKeyCard />
           </>
         }
         operations={
           <>
-            <DeploymentUpdatesCard />
             <DiagnosticsCard />
           </>
         }

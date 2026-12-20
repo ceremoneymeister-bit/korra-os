@@ -1,3 +1,4 @@
+// KORRA OS: managed web distribution
 import { ROUTES } from "@/lib/constants";
 import { Perm, type Permission } from "@/types/permissions";
 
@@ -211,14 +212,6 @@ export const TOUR_STEPS: readonly TourStep[] = [
     optional: true,
   },
   {
-    id: "organization-console-notices",
-    page: ORG_MEMBERS,
-    target: "organization-console-notices",
-    activate: "org-tab-assistant",
-    permission: Perm.orgSettings,
-    optional: true,
-  },
-  {
     id: "organization-member-setup",
     page: ORG_MEMBERS,
     target: "organization-member-setup",
@@ -237,13 +230,6 @@ export const TOUR_STEPS: readonly TourStep[] = [
     id: "personal-console-catalogs",
     page: SETTINGS_DETAIL,
     target: "personal-console-catalogs",
-    activate: "personal-console-expand",
-    optional: true,
-  },
-  {
-    id: "personal-console-notices",
-    page: SETTINGS_DETAIL,
-    target: "personal-console-notices",
     activate: "personal-console-expand",
     optional: true,
   },
@@ -1517,13 +1503,6 @@ export const TOUR_STEPS: readonly TourStep[] = [
     permission: Perm.budgetsManage,
     anyPermission: [Perm.modelsManage],
     optional: true,
-  },
-  {
-    id: "org-public-attribution",
-    page: ORG_MEMBERS,
-    target: "org-public-attribution",
-    activate: "org-tab-governance",
-    permission: Perm.orgSettings,
   },
   {
     id: "org-public-live-data",

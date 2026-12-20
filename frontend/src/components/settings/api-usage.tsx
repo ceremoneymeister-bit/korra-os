@@ -1,14 +1,15 @@
+// KORRA OS: managed web distribution
 "use client";
 
 import Link from "next/link";
-import { BookOpen, Braces } from "lucide-react";
+import { Braces } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { usePublicConfig } from "@/components/public-config/public-config-provider";
 import { CopyCode } from "@/components/settings/copy-code";
 import { Button } from "@/components/ui";
 import { SectionCard } from "@/components/settings/settings-section";
-import { DOCS, ROUTES } from "@/lib/constants";
+import { ROUTES } from "@/lib/constants";
 
 /** Where the API is, how a key authenticates, and the two places that say what it can do. */
 export function ApiUsage() {
@@ -39,15 +40,6 @@ export function ApiUsage() {
                 <code className="bg-muted rounded px-1 py-0.5 font-mono">{chunks}</code>
               ),
             })}{" "}
-            <a
-              href={DOCS.API_KEYS}
-              target="_blank"
-              rel="noreferrer"
-              className="hover:text-foreground inline-flex items-center gap-1 underline underline-offset-2"
-            >
-              <BookOpen className="size-3.5" aria-hidden />
-              {t("guide")}
-            </a>
           </p>
         </div>
       </SectionCard>

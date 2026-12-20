@@ -1,3 +1,4 @@
+// KORRA OS: managed web distribution
 "use client";
 
 import { ContextHelp } from "@/components/ui/context-help";
@@ -24,7 +25,6 @@ import {
 } from "@/components/ui";
 import { useEmbeds } from "@/hooks";
 import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard";
-import { DOCS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import type { Embed, EmbedKind } from "@/types/embeds";
 
@@ -259,14 +259,6 @@ function EmbedRow({
       {embed.socket_url !== null && (
         <p className="text-muted-foreground mt-2 text-xs">
           {t("nativeClientOriginNote")}{" "}
-          <a
-            href={DOCS.RAW_WEBSOCKET}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="underline underline-offset-2"
-          >
-            {t("socketFramesAndCloseCodes")}
-          </a>
         </p>
       )}
 

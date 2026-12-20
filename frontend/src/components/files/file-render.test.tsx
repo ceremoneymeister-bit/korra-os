@@ -181,10 +181,18 @@ describe("showing a file's bytes", () => {
     expect(screen.getByRole("button", { name: /Download/ })).toBeInTheDocument();
   });
 
-  it("renders a PDF in a frame the browser routes to its own viewer", () => {
-    render(<FileBytesView {...props} name="report.pdf" mediaType="application/pdf" />);
-
-    expect(screen.getByTitle("report.pdf")).toHaveAttribute("src", "blob:x");
+  it.each([
+    ["Apple Computer, Inc.", "/korra-pdf-v1.html#blob%3Ax"],
+    ["Google Inc.", "blob:x"],
+    ["", "blob:x"],
+  ])("renders a PDF with the viewer for vendor %s", (vendor, expected) => {
+    vi.stubGlobal("navigator", { vendor });
+    try {
+      render(<FileBytesView {...props} name="report.pdf" mediaType="application/pdf" />);
+      expect(screen.getByTitle("report.pdf")).toHaveAttribute("src", expected);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it("plays video and audio with controls", () => {

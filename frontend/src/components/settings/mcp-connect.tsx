@@ -1,7 +1,8 @@
+// KORRA OS: managed web distribution
 "use client";
 
 import { useState, type ComponentType } from "react";
-import { BookOpen, Code2 } from "lucide-react";
+import { Code2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { brandMark } from "@/components/icons/brand-icon";
@@ -18,7 +19,6 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/components/ui";
-import { DOCS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import { SectionCard } from "@/components/settings/settings-section";
 import {
@@ -66,15 +66,6 @@ export function McpConnect() {
         description={
           <>
             {t("why")}{" "}
-            <a
-              href={DOCS.MCP_SERVER}
-              target="_blank"
-              rel="noreferrer"
-              className="hover:text-foreground inline-flex items-center gap-1 underline underline-offset-2"
-            >
-              <BookOpen className="h-3.5 w-3.5" aria-hidden />
-              {t("docs")}
-            </a>
           </>
         }
         contentClassName="space-y-5"

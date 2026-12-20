@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDF</title>
+<style>body{margin:0;font:16px/1.5 system-ui}iframe{display:block;width:100%;height:100vh;border:0}p{margin:2rem;color:#454650}</style>
+<p role="status">Загружаем PDF…</p>
+<script>
+"use strict";
+// This document receives no API URL, session token or file path. Only the
+// authorized blob in the parent page may be read. Mint a fresh URL here so
+// WebKit inherits the framing policy of this document, not the console.
+let current;
+let generation = 0;
+function clear() {
+  generation++;
+  if (current) URL.revokeObjectURL(current);
+  current = undefined;
+}
+async function show() {
+  clear();
+  const id = generation;
+  const status = document.createElement("p");
+  status.setAttribute("role", "status");
+  status.textContent = "Загружаем PDF…";
+  document.body.replaceChildren(status);
+  try {
+    const source = decodeURIComponent(location.hash.slice(1));
+    const prefix = "blob:" + location.origin + "/";
+    if (parent === window || !source.startsWith(prefix) ||
+        !/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(source.slice(prefix.length))) throw Error();
+    const response = await fetch(source, { credentials: "omit", redirect: "error" });
+    const pdf = await response.blob();
+    if (!response.ok || pdf.type !== "application/pdf" ||
+        !(await pdf.slice(0,1024).text()).includes("%PDF-") || navigator.pdfViewerEnabled === false) throw Error();
+    if (id !== generation) return;
+    const viewer = document.createElement("iframe");
+    viewer.title = "PDF";
+    viewer.src = current = URL.createObjectURL(pdf);
+    viewer.onerror = () => {
+      status.textContent = "Не удалось показать PDF. Скачайте его кнопкой над документом.";
+      viewer.replaceWith(status);
+    };
+    document.body.replaceChildren(viewer);
+  } catch {
+    status.textContent = "Не удалось показать PDF. Скачайте его кнопкой над документом.";
+  }
+}
+addEventListener("pagehide", clear);
+addEventListener("pageshow", event => { if (event.persisted) show(); });
+addEventListener("hashchange", show);
+show();
+</script>
+</html>

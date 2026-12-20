@@ -163,7 +163,7 @@ export function FileBytesView({ name, url, mediaType, onDownload }: FileBytesVie
     // nothing above has a height - a panel that grows to its content - `h-full`
     // computes to `auto` and the floor is what draws the page.
     return (
-      <iframe src={url} title={name} className="h-full min-h-[70vh] w-full rounded-md border-0" />
+      <iframe src={typeof navigator !== "undefined" && navigator.vendor?.startsWith("Apple") && url.startsWith("blob:") ? "/korra-pdf-v1.html#" + encodeURIComponent(url) : url} title={name} className="h-full min-h-[70vh] w-full rounded-md border-0" />
     );
 
   if (mediaType.startsWith("video/"))

@@ -1,3 +1,4 @@
+// KORRA OS: managed web distribution
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
@@ -259,9 +260,10 @@ describe("deployment settings loading", () => {
       { app_name: "Across sections", personal_organizations: false },
       expect.any(Object),
     );
-    await userEvent.click(screen.getByRole("tab", { name: /^Updates & diagnostics$/ }));
-    // The updates card lays its facts out as labelled rows.
-    expect(screen.getByText("Installed version")).toBeVisible();
+    await userEvent.click(screen.getByRole("tab", { name: /^Diagnostics$/ }));
+    expect(screen.queryByText(/^Installed(:| version)/)).toBeNull();
+    expect(screen.queryByRole("switch", { name: "Desktop app invitation" })).toBeNull();
+    expect(screen.getByRole("tab", { name: "Diagnostics" })).toHaveAttribute("aria-selected", "true");
   });
 
   it("reports a failed read instead of offering a default-valued form", () => {

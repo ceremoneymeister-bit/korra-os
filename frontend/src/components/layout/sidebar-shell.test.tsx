@@ -1,3 +1,4 @@
+// KORRA OS: managed web distribution
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -25,11 +26,11 @@ vi.mock("@/components/settings/console-navigation-dialog", () => ({
  */
 vi.mock("./sidebar-promotions", () => ({
   SidebarPromotions: () => null,
-  SidebarDesktopOffer: () => null,
+  SidebarDesktopOffer: () => <button>Install offer</button>,
 }));
 vi.mock("@/hooks/use-sidebar-promotions", () => ({ useSidebarPromotions: () => ({}) }));
 vi.mock("@/hooks/use-release-update", () => ({
-  useReleaseUpdate: () => ({ data: { latest: null } }),
+  useReleaseUpdate: () => { throw new Error("The sidebar must not poll for releases"); },
 }));
 vi.mock("@/components/layout/sidebar-search", () => ({
   SidebarSearch: () => <button>the search row</button>,
@@ -75,6 +76,12 @@ function follows(earlier: HTMLElement, later: HTMLElement): boolean {
 }
 
 describe("SidebarShell", () => {
+  it.each([{}, { collapsed: true }, { drawer: true }])("keeps the managed sidebar clean", (props) => {
+    auth.user.is_app_admin = true;
+    renderShell(props);
+    expect(screen.queryByRole("button", { name: "Install offer" })).toBeNull();
+    expect(screen.getByRole("link", { name: "New chat" })).toBeInTheDocument();
+  });
   it("shows organization context before chat, search and destinations", () => {
     renderShell();
     const switcher = screen.getByRole("button", { name: "the organization switcher" });

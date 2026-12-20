@@ -103,6 +103,15 @@ const nextConfig: NextConfig = {
       // embed PDFs/HTML in an iframe from the same origin. Listed AFTER the
       // catch-all so its values win for matching headers.
       {
+        source: "/korra-pdf-v1.html",
+        headers: [
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Content-Security-Policy", value: "default-src 'none'; frame-ancestors 'self'; frame-src blob:; connect-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'; script-src 'sha256-eb8ZvHnNqG/FdKcZxnDP/75SAUo3a3BcyDbTe+R7gYI='; style-src 'sha256-bg6FpHopip0+jRve4QhbyHy2psyP5oRdX0lozbtW6zg='" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "Cache-Control", value: "no-store" },
+        ],
+      },
+      {
         source: "/api/files/:path*",
         headers: [
           { key: "X-Frame-Options", value: "SAMEORIGIN" },

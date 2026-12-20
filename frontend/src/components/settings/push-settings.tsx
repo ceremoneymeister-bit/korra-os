@@ -1,3 +1,4 @@
+// KORRA OS: managed web distribution
 "use client";
 
 import { useEffect, useState } from "react";
@@ -78,7 +79,7 @@ function PushCard() {
       else toast.error(t("testNotSent"));
     });
 
-  if (state === null) return null;
+  if (state === null || state === "unsupported") return null;
   return (
     <SectionCard framed title={t("title")}>
       <p role="status" className="text-foreground mb-3 text-sm">

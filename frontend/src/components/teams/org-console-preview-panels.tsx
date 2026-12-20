@@ -1,3 +1,4 @@
+// KORRA OS: managed web distribution
 "use client";
 
 import { useTranslations } from "next-intl";
@@ -24,7 +25,6 @@ export function OrganizationConsolePreviewPanels({
   managesSkills: boolean;
 }) {
   const t = useTranslations("consoleExperience.rolePreview");
-  const copy = useTranslations("consoleExperience.presentation");
   const catalogs = useTranslations("consoleExperience.catalogs");
   const dashboard = useTranslations("dashboard");
   const audience = resolveAudience(role, false);
@@ -92,24 +92,6 @@ export function OrganizationConsolePreviewPanels({
               </div>
             );
           })}
-        </dl>
-      </section>
-      <section aria-label={copy("noticesTitle")} className="space-y-3">
-        <h3 className="font-medium">{copy("noticesTitle")}</h3>
-        <dl className="divide-y rounded-xl border px-4">
-          {(["desktop_install_prompt", "product_notices"] as const).map((kind) => (
-            <div key={kind} className="flex min-w-0 flex-wrap justify-between gap-2 py-3 text-sm">
-              <dt>{copy(kind)}</dt>
-              <dd className="text-muted-foreground">
-                {t(
-                  presentation.notices_available[kind] !== false &&
-                    presentation.organization_notices[kind] !== false
-                    ? "shown"
-                    : "hidden",
-                )}
-              </dd>
-            </div>
-          ))}
         </dl>
       </section>
     </div>

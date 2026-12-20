@@ -1,3 +1,4 @@
+// KORRA OS: managed web distribution
 "use client";
 
 import { useMutation, useQueryClient, type UseMutationOptions } from "@tanstack/react-query";
@@ -24,7 +25,6 @@ import { OnboardingReminderControls } from "@/components/settings/onboarding-rem
 import { OrganizationChatCostControl } from "@/components/settings/chat-cost-controls";
 import { OrgMemberSetup } from "./org-member-setup";
 import { OrganizationConsoleNavigation } from "./org-console-navigation";
-import { ConsoleNoticeControls } from "@/components/settings/console-notice-controls";
 import { ChatHomeControls } from "@/components/settings/chat-home-controls";
 
 type OrganizationExperience = Pick<
@@ -131,23 +131,6 @@ function OrganizationChatHome({ org }: { org: OrganizationExperience }) {
             }
           />
         )}
-      </ServiceCard>
-      <ServiceCard
-        action={null}
-        title={t("presentation.noticesTitle")}
-        description={t("presentation.noticesHint")}
-      >
-        <div data-tour="organization-console-notices">
-          <ConsoleNoticeControls
-            mode="availability"
-            value={org.console_notices}
-            ceiling={data?.presentation?.notices_available}
-            disabled={save.console_notices.isPending || !data}
-            onChange={(console_notices) =>
-              save.console_notices.mutate({ ownerOrg: org.id, changes: { console_notices } })
-            }
-          />
-        </div>
       </ServiceCard>
       <ServiceCard action={null} title={t("title")} description={t("organizationHint")}>
         {experience.error && (

@@ -1,3 +1,4 @@
+// KORRA OS: managed web distribution
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -210,8 +211,7 @@ describe("an existing widget", () => {
     render(<EmbedsPanel agentId="a-1" canManage />);
 
     expect(screen.getByText(/must set one that is on the allowed-sites list/)).toBeInTheDocument();
-    const link = screen.getByRole("link", { name: "Frames and close codes" });
-    expect(link).toHaveAttribute("href", expect.stringContaining("#the-raw-websocket"));
+    expect(screen.queryByRole("link", { name: "Frames and close codes" })).toBeNull();
   });
 
   it("shows the integration to somebody who may not manage the embed", () => {

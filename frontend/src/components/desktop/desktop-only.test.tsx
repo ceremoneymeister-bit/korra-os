@@ -1,3 +1,4 @@
+// KORRA OS: managed web distribution
 import { render, screen } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -31,10 +32,7 @@ describe("DesktopOnly", () => {
     expect(
       screen.getByText("These settings belong to the AgenticOS desktop app."),
     ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "About the desktop app" })).toHaveAttribute(
-      "href",
-      "https://vstorm-co.github.io/agenticos/desktop/",
-    );
+    expect(screen.queryByRole("link", { name: "About the desktop app" })).toBeNull();
     expect(screen.queryByText("settings")).toBeNull();
   });
 
@@ -60,7 +58,7 @@ describe("DesktopPage", () => {
     env.shell = null;
     render(<DesktopPage>{<p>quick ask</p>}</DesktopPage>);
     expect(screen.getByRole("main")).toHaveTextContent("This opens in the AgenticOS desktop app.");
-    expect(screen.getAllByRole("link", { name: "About the desktop app" })).toHaveLength(1);
+    expect(screen.queryByRole("link", { name: "About the desktop app" })).toBeNull();
     expect(screen.queryByText("quick ask")).toBeNull();
   });
 

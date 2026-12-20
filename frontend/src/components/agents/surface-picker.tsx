@@ -1,10 +1,10 @@
+// KORRA OS: managed web distribution
 "use client";
 
 import { Code2, Globe, Link2, Plug } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui";
-import { DOCS } from "@/lib/constants";
 import type { EmbedKind } from "@/types/embeds";
 
 /**
@@ -88,14 +88,6 @@ export function ApiSurfaceNotes({ agentId, onClose }: { agentId: string; onClose
         <Button variant="ghost" size="sm" onClick={onClose}>
           {tc("close")}
         </Button>
-        <a
-          className="text-muted-foreground hover:text-foreground text-xs underline"
-          href={DOCS.PUBLIC_API}
-          target="_blank"
-          rel="noreferrer"
-        >
-          {t("surfaceApiDocs")}
-        </a>
       </div>
     </div>
   );

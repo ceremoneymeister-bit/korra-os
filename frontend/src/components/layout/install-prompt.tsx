@@ -1,3 +1,4 @@
+// KORRA OS: managed web distribution
 "use client";
 
 import { useEffect, useState } from "react";
@@ -56,6 +57,15 @@ function installed(): boolean {
  * gone for good once dismissed in this browser. Only on the overview: above
  * every page it was two lines of a phone's screen spent on the same offer.
  */
+export function SuppressInstallPrompt() {
+  useEffect(() => {
+    const suppress = (event: Event) => event.preventDefault();
+    window.addEventListener("beforeinstallprompt", suppress);
+    return () => window.removeEventListener("beforeinstallprompt", suppress);
+  }, []);
+  return null;
+}
+
 export function InstallPrompt() {
   const t = useTranslations("layout.install");
   const { productNotices } = useConsolePresentation();

@@ -1,8 +1,8 @@
+// KORRA OS: managed web distribution
 "use client";
 
 import { readMobilePushPreferences } from "@/lib/mobile/notifications";
 import { MobilePushFocus } from "./notification-preferences";
-import { MobileSetupGate } from "./mobile-setup";
 import { NativeChrome } from "./native-chrome";
 
 import { useEffect, useEffectEvent, useMemo, useState } from "react";
@@ -58,7 +58,6 @@ export function MobileBridge() {
   return isMobileShell(shell) ? (
     <>
       <Bridge shell={shell} />
-      <MobileSetupGate />
       <MobilePushFocus />
       {shell.platform === "ios" && <NativeChrome />}
     </>

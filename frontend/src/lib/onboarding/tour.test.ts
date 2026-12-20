@@ -1,3 +1,4 @@
+// KORRA OS: managed web distribution
 import { describe, expect, it } from "vitest";
 
 import {
@@ -92,14 +93,12 @@ const KB_STEPS = [
 // are inTour — orgs is a "?"-only section.
 const ORG_STEPS = [
   "organization-console-navigation",
-  "organization-console-notices",
   "organization-member-setup",
   "organization-chat-costs",
   "org-profile",
   "org-governance",
   "org-proactivity",
   "org-proactivity-model",
-  "org-public-attribution",
   "org-public-live-data",
   "org-voice",
   "org-assistant",
@@ -413,7 +412,6 @@ describe("stepsForPage", () => {
     expect(stepsForPage(ROUTES.SETTINGS_NOTIFICATIONS, () => true).map((s) => s.id)).toEqual([
       "personal-console-navigation",
       "personal-console-catalogs",
-      "personal-console-notices",
       "personal-chat-costs",
       "phone-contact",
       "phone-dial",
@@ -543,9 +541,9 @@ describe("stepsForPage", () => {
 
   it("chains the two organization routes into one walk from the Workspaces list", () => {
     expect(stepsForPage(ROUTES.ORGS, () => true).map((step) => step.id)).toEqual([
-      ...ORG_STEPS.slice(0, 4),
+      ...ORG_STEPS.slice(0, ORG_STEPS.indexOf("org-profile")),
       "orgs-new",
-      ...ORG_STEPS.slice(4),
+      ...ORG_STEPS.slice(ORG_STEPS.indexOf("org-profile")),
     ]);
   });
 

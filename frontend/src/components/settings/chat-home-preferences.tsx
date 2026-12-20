@@ -1,3 +1,4 @@
+// KORRA OS: managed web distribution
 "use client";
 
 import { useTranslations } from "next-intl";
@@ -8,7 +9,6 @@ import { SETTINGS_ROW_GRID, SectionCard } from "./settings-section";
 import { OnboardingReminderControls } from "./onboarding-reminder-controls";
 import { ConsoleCatalogControls } from "./console-catalog-controls";
 import { ConsoleNavigationDialog } from "./console-navigation-dialog";
-import { ConsoleNoticeControls } from "./console-notice-controls";
 import { PersonalChatCostControl } from "./chat-cost-controls";
 import { ChatHomeControls } from "./chat-home-controls";
 import { CHAT_HOME_ITEMS, DEFAULT_CHAT_HOME } from "@/lib/console-experience-api";
@@ -60,30 +60,6 @@ export function ChatHomePreferences() {
               }
             />
           </div>
-        </SectionCard>
-      )}
-      {experience.data?.presentation && (
-        <SectionCard
-          framed
-          title={t("presentation.noticesTitle")}
-          description={t("presentation.personalNoticesHint")}
-          tour="personal-console-notices"
-        >
-          <ConsoleNoticeControls
-            className={SETTINGS_ROW_GRID}
-            mode="preference"
-            value={experience.data.presentation.preferences}
-            ceiling={{
-              desktop_install_prompt:
-                experience.data.presentation.notices_available.desktop_install_prompt !== false &&
-                experience.data.presentation.organization_notices.desktop_install_prompt !== false,
-              product_notices:
-                experience.data.presentation.notices_available.product_notices !== false &&
-                experience.data.presentation.organization_notices.product_notices !== false,
-            }}
-            disabled={experience.save.isPending}
-            onChange={(console) => experience.save.mutate({ console })}
-          />
         </SectionCard>
       )}
       <SectionCard

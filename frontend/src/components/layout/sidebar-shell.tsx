@@ -1,3 +1,4 @@
+// KORRA OS: managed web distribution
 "use client";
 
 /** Shared desktop and phone navigation chrome. Organization selection and search
@@ -8,9 +9,8 @@ import { SquarePen } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRef, type ReactNode } from "react";
 
-import { SidebarDesktopOffer, SidebarPromotions } from "./sidebar-promotions";
+import { SidebarPromotions } from "./sidebar-promotions";
 import { useSidebarPromotions } from "@/hooks/use-sidebar-promotions";
-import { ConsoleVersion } from "@/components/layout/console-version";
 
 import { NotificationBell } from "@/components/layout/notification-bell";
 import { SidebarUser } from "@/components/layout/sidebar-user";
@@ -91,8 +91,6 @@ export function SidebarShell({
         <div className={cn("flex items-center gap-0.5", collapsed && "flex-col")}>
           {!drawer && <NotificationBell variant="icon" />}
           <ConsoleNavigationDialog compact sidebar />
-          <SidebarDesktopOffer promotions={promotions} />
-          <ConsoleVersion collapsed={collapsed} />
         </div>
         <SidebarUser compact={collapsed} />
       </div>

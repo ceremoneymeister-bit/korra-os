@@ -1,3 +1,4 @@
+// KORRA OS: managed web distribution
 import type { Metadata } from "next";
 import { Lock, UserRound } from "lucide-react";
 import { getTranslations } from "next-intl/server";
@@ -7,7 +8,6 @@ import { MarkdownContent } from "@/components/chat/markdown-content";
 import { SharedVisuals, type SharedVisual } from "@/components/chat/shared-visuals";
 import { AvatarFace } from "@/components/ui/avatar-face";
 import { ChatIcon } from "@/components/icons/product-icons";
-import { AgenticosAttribution } from "@/components/shared/agenticos-attribution";
 import type { DraftCard } from "@/lib/drafts";
 import { BackendApiError, backendFetch } from "@/lib/server-api";
 import { cn, formatDateTime } from "@/lib/utils";
@@ -153,11 +153,6 @@ export default async function SharedConversationPage({ params }: SharedConversat
           <p className="text-muted-foreground py-10 text-center text-sm">{t("noMessagesYet")}</p>
         )}
 
-        {data.show_agenticos_attribution !== false && (
-          <div className="border-border mt-10 flex justify-end border-t pt-6">
-            <AgenticosAttribution />
-          </div>
-        )}
       </div>
     </main>
   );

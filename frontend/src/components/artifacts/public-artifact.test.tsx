@@ -1,3 +1,4 @@
+// KORRA OS: managed web distribution
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
 
@@ -44,12 +45,9 @@ beforeEach(() => {
   form.mockReturnValue({ sent: null, dismiss: vi.fn() });
 });
 
-it("applies the server preference to an opened app", () => {
+it("keeps the public app free of upstream links", () => {
   const { rerender } = render(<PublicArtifact artifact={artifact} publicKey="key" />);
-  expect(screen.getByRole("link")).toHaveAttribute(
-    "href",
-    "https://github.com/vstorm-co/agenticos",
-  );
+  expect(screen.queryByRole("link")).toBeNull();
   rerender(
     <PublicArtifact
       artifact={{ ...artifact, show_agenticos_attribution: false }}
@@ -60,13 +58,14 @@ it("applies the server preference to an opened app", () => {
   expect(screen.getByTestId("frame")).toBeInTheDocument();
 });
 
-it("waits until a password-protected page is unlocked before showing branding", () => {
+it("waits until a password-protected page is unlocked before showing the frame", () => {
   const locked = { password_required: true, title: null, published_at: null, view: null } as const;
   const { rerender } = render(<PublicArtifact artifact={locked} publicKey="key" />);
   expect(screen.queryByRole("contentinfo")).not.toBeInTheDocument();
   unlock.mockReturnValue({ data: artifact });
   rerender(<PublicArtifact artifact={locked} publicKey="key" />);
-  expect(screen.getByRole("contentinfo")).toBeVisible();
+  expect(screen.getByTestId("frame")).toBeVisible();
+  expect(screen.queryByRole("contentinfo")).toBeNull();
 });
 
 it("switches from a public viewer to the trusted host only when a grant is present", () => {

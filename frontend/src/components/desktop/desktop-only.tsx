@@ -1,3 +1,4 @@
+// KORRA OS: managed web distribution
 "use client";
 
 import { useTranslations } from "next-intl";
@@ -10,7 +11,6 @@ import { useShell } from "@/hooks/use-shell";
 import type { DesktopState } from "@/lib/desktop/commands";
 import { isDesktopShell } from "@/lib/desktop/shell";
 
-const DESKTOP_DOCS = "https://vstorm-co.github.io/agenticos/desktop/";
 
 /**
  * A desktop tab's body: the settings, once the desktop app has said what they
@@ -88,20 +88,11 @@ export function OnlyInTheAppScreen() {
 }
 
 function OnlyInTheApp({ title, hint }: { title: string; hint: string }) {
-  const t = useTranslations("desktop.settings");
   return (
     <div className="border-border bg-card flex flex-col items-start gap-2 rounded-xl border px-5 py-6">
       <AppWindow className="text-muted-foreground size-5" aria-hidden />
       <p className="text-foreground text-sm font-medium">{title}</p>
       <p className="text-muted-foreground text-sm">{hint}</p>
-      <a
-        href={DESKTOP_DOCS}
-        className="text-brand text-sm hover:underline"
-        target="_blank"
-        rel="noreferrer"
-      >
-        {t("aboutTheApp")}
-      </a>
     </div>
   );
 }

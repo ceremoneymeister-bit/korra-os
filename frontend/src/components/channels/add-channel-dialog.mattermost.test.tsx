@@ -1,3 +1,4 @@
+// KORRA OS: managed web distribution
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -62,9 +63,7 @@ describe("Mattermost setup methods", () => {
     expect(screen.queryByRole("button", { name: "Register" })).not.toBeInTheDocument();
     expect(screen.getByText("/agenticos connect")).toBeVisible();
     expect(screen.getByText("11111111-1111-4111-8111-111111111111")).toBeVisible();
-    expect(
-      screen.getByRole("link", { name: "Plugin and installation instructions" }),
-    ).toHaveAttribute("href", "https://github.com/vstorm-co/agenticos-mattermost");
+    expect(screen.queryByRole("link", { name: "Plugin and installation instructions" })).toBeNull();
     await userEvent.click(screen.getByRole("button", { name: "Refresh channels" }));
     expect(refresh).toHaveBeenCalledOnce();
     expect(change).toHaveBeenCalledWith(false);
