@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { ImageResponse } from "next/og";
 
-import { MARK_DARK_DATA_URI, WORDMARK_DARK_DATA_URI, WORDMARK_RATIO } from "@/lib/logo.generated";
+import { KORRA_ICON_URI } from "@/lib/korra-logo";
 import { readBranding } from "@/lib/branding-server";
 import { SITE } from "@/lib/seo";
 
@@ -34,9 +34,9 @@ export default async function OpengraphImage() {
         flexDirection: "column",
         justifyContent: "space-between",
         padding: "64px 80px",
-        backgroundColor: "#1D1931",
+        backgroundColor: "#111B2D",
         backgroundImage:
-          "radial-gradient(circle at 82% 50%, rgba(129,112,214,0.30), transparent 45%)",
+          "radial-gradient(circle at 82% 50%, rgba(100,150,239,0.24), transparent 45%)",
         color: "#F4F2FB",
         fontFamily: "sans-serif",
       }}
@@ -45,12 +45,7 @@ export default async function OpengraphImage() {
         {/* The built-in name is the full logo, its character the first letter; a
             renamed deployment keeps its name in type. */}
         {appName === SITE.name ? (
-          <img
-            src={WORDMARK_DARK_DATA_URI}
-            alt=""
-            width={Math.round(44 * WORDMARK_RATIO)}
-            height={44}
-          />
+          <span style={{ fontSize: 30, fontWeight: 800, letterSpacing: "0.02em" }}>{appName}</span>
         ) : (
           <span style={{ fontSize: 26, fontWeight: 700, letterSpacing: "-0.01em" }}>{appName}</span>
         )}
@@ -90,7 +85,7 @@ export default async function OpengraphImage() {
           })}
         </div>
         {/* The character, large: what the link is a link to, before anybody reads it. */}
-        <img src={MARK_DARK_DATA_URI} alt="" width={210} height={210} />
+        <img src={KORRA_ICON_URI} alt="" width={210} height={210} />
       </div>
 
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>

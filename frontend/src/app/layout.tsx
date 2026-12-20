@@ -7,7 +7,7 @@ import { PublicConfigProvider } from "@/components/public-config/public-config-p
 import { AppearanceScript } from "@/components/theme/appearance-script";
 import { MotionScript } from "@/components/theme/motion-script";
 import { readBranding } from "@/lib/branding-server";
-import { LOGO_VERSION } from "@/lib/logo.generated";
+import { KORRA_ICON_VERSION } from "@/lib/korra-logo";
 import { readPublicConfig } from "@/lib/public-config";
 import { SITE, siteOrigin } from "@/lib/seo";
 
@@ -262,8 +262,8 @@ export async function generateMetadata(): Promise<Metadata> {
       // old one in every tab that ever opened the console.
       icon: faviconUrl
         ? [{ url: faviconUrl }]
-        : [{ url: `/icon?v=${LOGO_VERSION}`, sizes: "32x32", type: "image/png" }],
-      apple: [{ url: `/apple-icon?v=${LOGO_VERSION}`, sizes: "180x180", type: "image/png" }],
+        : [{ url: `/icon?v=${KORRA_ICON_VERSION}`, sizes: "32x32", type: "image/png" }],
+      apple: [{ url: `/apple-icon?v=${KORRA_ICON_VERSION}`, sizes: "180x180", type: "image/png" }],
     },
     manifest: "/manifest.webmanifest",
   };

@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { AnnouncementBanner } from "./announcement-banner";
-import { BrandMark } from "./brand-mark";
+import { BrandIdentity, BrandMark } from "./brand-mark";
 import { BrandingProvider } from "./branding-provider";
 import { DeploymentGate, DeploymentNotices } from "./deployment-gate";
 import { MaintenanceScreen } from "./maintenance-screen";
@@ -70,6 +70,22 @@ function notice(overrides: Partial<NoticeResponse> = {}): NoticeResponse {
 }
 
 describe("the deployment's mark", () => {
+  it("draws an accessible KorraOS wordmark in the built-in identity", () => {
+    render(<BrandIdentity />, { wrapper: branded() });
+
+    expect(screen.getByRole("img", { name: "KorraOS" })).toBeInTheDocument();
+  });
+
+  it("shows the operator's logo and name in the header after a rebrand", () => {
+    render(<BrandIdentity />, {
+      wrapper: branded({ appName: "Acme", logoUrl: "/api/branding/mark/logo?v=3" }),
+    });
+
+    expect(screen.getByText("Acme")).toBeInTheDocument();
+    expect(screen.getByTestId("brand-logo")).toBeInTheDocument();
+    expect(screen.queryByRole("img", { name: "KorraOS" })).not.toBeInTheDocument();
+  });
+
   it("draws the built-in glyph when nothing was uploaded", () => {
     render(<BrandMark />, { wrapper: branded() });
 
@@ -81,20 +97,20 @@ describe("the deployment's mark", () => {
 
   it("writes the built-in name as the full logo, and a renamed one beside its mark", () => {
     const { unmount } = render(<BrandLink />, { wrapper: branded() });
-    expect(screen.getByTestId("brand-wordmark")).toHaveAttribute("alt", "AgenticOS");
+    expect(screen.getByRole("img", { name: "KorraOS" })).toBeInTheDocument();
     expect(screen.queryByTestId("brand-glyph")).not.toBeInTheDocument();
     unmount();
 
     render(<BrandLink />, { wrapper: branded({ appName: "Acme AI" }) });
-    expect(screen.queryByTestId("brand-wordmark")).not.toBeInTheDocument();
+    expect(screen.queryByRole("img", { name: "KorraOS" })).not.toBeInTheDocument();
     expect(screen.getByRole("link")).toHaveTextContent("Acme AI");
   });
 
   it("keeps only the character in the collapsed rail", () => {
     render(<BrandLink markOnly />, { wrapper: branded() });
-    expect(screen.getByRole("link", { name: "AgenticOS" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "KorraOS" })).toBeInTheDocument();
     expect(screen.getByTestId("brand-glyph")).toBeInTheDocument();
-    expect(screen.queryByTestId("brand-wordmark")).not.toBeInTheDocument();
+    expect(screen.queryByRole("img", { name: "KorraOS" })).not.toBeInTheDocument();
   });
 
   it("draws the operator's image once there is one", () => {

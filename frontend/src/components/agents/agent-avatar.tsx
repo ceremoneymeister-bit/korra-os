@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui";
 import { AvatarFace, type AvatarMood } from "@/components/ui/avatar-face";
 import { agentAvatarUrl } from "@/lib/agent-avatar-url";
+import { KORRA_AGENT_AVATARS } from "@/lib/korra-logo";
 import { useOrgStore } from "@/stores/org-store";
 import { cn } from "@/lib/utils";
 
@@ -83,7 +84,9 @@ export function AgentAvatar({
   alive,
 }: AgentAvatarProps) {
   const organizationId = useOrgStore((state) => state.activeOrgId);
-  const src = hasAvatar ? agentAvatarUrl(agentId, organizationId, version) : null;
+  const builtInSrc =
+    !hasAvatar && colorSlot == null ? (KORRA_AGENT_AVATARS[slug] ?? null) : null;
+  const src = hasAvatar ? agentAvatarUrl(agentId, organizationId, version) : builtInSrc;
   // Which address failed, rather than a flag: a new upload or another agent in
   // the same slot is a new address, and gets its own chance to load.
   const [failed, setFailed] = useState<string | null>(null);

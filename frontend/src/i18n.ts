@@ -3,6 +3,7 @@ import { getRequestConfig } from "next-intl/server";
 import { locales, defaultLocale, type Locale } from "./lib/locales";
 
 import en from "../messages/en.json";
+import { APP_NAME } from "./lib/constants";
 
 // Imported and re-exported rather than declared here: `next.config.ts` needs the
 // same list and cannot import this file, which drags in next-intl and the whole
@@ -10,6 +11,31 @@ import en from "../messages/en.json";
 export { locales, defaultLocale, type Locale };
 
 type Messages = { [key: string]: string | Messages };
+
+const localizedMessages = new Map<string, Messages>();
+const upstreamMessageKeys = new Set([
+  "sharedAttribution",
+  "org-public-attribution",
+  "publicAttribution",
+  "publicAttributionDescription",
+  "publicAttributionHint",
+  "updateDescription",
+]);
+
+// Rebrand the display name across catalogs, including translations still in progress.
+// The upstream credit and technical identifiers travel with the fork.
+function withProductName(messages: Messages): Messages {
+  return Object.fromEntries(
+    Object.entries(messages).map(([key, value]) => [
+      key,
+      upstreamMessageKeys.has(key)
+        ? value
+        : typeof value === "string"
+          ? value.replace(/(?<![\w.])AgenticOS(?!\w|\.\w)/g, APP_NAME)
+          : withProductName(value),
+    ]),
+  );
+}
 
 /**
  * One locale's catalog, with English underneath it.
@@ -48,8 +74,13 @@ export default getRequestConfig(async ({ requestLocale }) => {
     locale = defaultLocale;
   }
 
-  const messages = (await import(`../messages/${locale}.json`)).default as Messages;
-  return { locale, messages: withEnglishUnderneath(messages) };
+  let messages = localizedMessages.get(locale);
+  if (!messages) {
+    const catalog = (await import(`../messages/${locale}.json`)).default as Messages;
+    messages = withProductName(withEnglishUnderneath(catalog));
+    localizedMessages.set(locale, messages);
+  }
+  return { locale, messages };
 });
 
 export function getLocaleLabel(locale: Locale): string {

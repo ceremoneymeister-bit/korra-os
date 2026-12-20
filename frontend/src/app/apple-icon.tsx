@@ -1,14 +1,11 @@
 import { ImageResponse } from "next/og";
 
 import { readBranding } from "@/lib/branding-server";
-import { LOGO_DATA_URI } from "@/lib/logo.generated";
+import { KORRA_ICON_BACKGROUND, KORRA_ICON_URI } from "@/lib/korra-logo";
 import { SITE } from "@/lib/seo";
 
 export const size = { width: 180, height: 180 };
 export const contentType = "image/png";
-
-/** The app icon's ground, which a renamed deployment's initial sits on too. */
-const TILE = "#201A3D";
 
 /**
  * The home-screen icon when no favicon has been uploaded: the AgenticOS mark, or
@@ -27,8 +24,17 @@ export default async function AppleIcon() {
     // The mark's corners are the tile's colour behind it, so iOS's own rounding
     // and a maskable crop both land on violet rather than on a white corner.
     return new ImageResponse(
-      <div style={{ width: "100%", height: "100%", display: "flex", background: TILE }}>
-        <img src={LOGO_DATA_URI} alt="" width={180} height={180} />
+      <div
+        style={{
+          width: "100%",
+          height: "100%",
+          display: "flex",
+          background: KORRA_ICON_BACKGROUND,
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        <img src={KORRA_ICON_URI} alt="" width={144} height={144} />
       </div>,
       { ...size },
     );
@@ -42,7 +48,7 @@ export default async function AppleIcon() {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        background: TILE,
+        background: KORRA_ICON_BACKGROUND,
         color: "#bbd1ff",
         fontSize: 110,
         fontWeight: 800,

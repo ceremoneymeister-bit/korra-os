@@ -92,10 +92,22 @@ describe("AgentAvatar", () => {
     expect(state.images.at(-1)?.src).toContain("v=2");
   });
 
-  it("uses the same generated face for the Architect as any other agent handle", () => {
-    const { container: architect } = render(<AgentAvatar agentId="architect-1" slug="architect" />);
-    const { container: ordinary } = render(<AgentAvatar agentId="ordinary-1" slug="architect" />);
-    expect(drawing(architect)).toBe(drawing(ordinary));
+  it("uses built-in KorraOS portraits for starter and Architect unless overridden", async () => {
+    render(<AgentAvatar agentId="starter-1" slug="agenticos" />);
+    expect(state.images.at(-1)?.src).toContain("/brand/korra-optimus-director.webp");
+
+    const { container } = render(<AgentAvatar agentId="architect-1" slug="architect" />);
+    expect(state.images.at(-1)?.src).toContain("/brand/korra-optimus-architect.webp");
+    act(() => void state.images.at(-1)?.dispatchEvent(new Event("error")));
+    await waitFor(() => expect(face(container)).not.toBeNull());
+
+    const { container: colored } = render(
+      <AgentAvatar agentId="architect-1" slug="architect" colorSlot={4} />,
+    );
+    expect(face(colored)).not.toBeNull();
+
+    render(<AgentAvatar agentId="architect-1" slug="architect" hasAvatar />);
+    expect(state.images.at(-1)?.src).toContain("/api/agents/architect-1/avatar");
   });
 
   it("draws the face mid-thought while the agent is answering", () => {

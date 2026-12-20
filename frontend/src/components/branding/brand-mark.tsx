@@ -1,13 +1,14 @@
 "use client";
 
 import { useBranding } from "@/components/branding/branding-provider";
+import { APP_NAME } from "@/lib/constants";
 import {
-  MARK_DARK_DATA_URI,
-  MARK_DATA_URI,
-  WORDMARK_DARK_DATA_URI,
-  WORDMARK_DATA_URI,
-  WORDMARK_RATIO,
-} from "@/lib/logo.generated";
+  KORRA_ICON_URI,
+  KORRA_PATHS,
+  KORRA_WORDMARK_HEIGHT,
+  KORRA_WORDMARK_WIDTH,
+  OS_PATHS,
+} from "@/lib/korra-logo";
 import { cn } from "@/lib/utils";
 
 /**
@@ -65,8 +66,8 @@ export function BrandMark({ className, size = 24 }: { className?: string; size?:
   );
   return (
     <>
-      {glyph(MARK_DATA_URI, "light")}
-      {glyph(MARK_DARK_DATA_URI, "dark")}
+      {glyph(KORRA_ICON_URI, "light")}
+      {glyph(KORRA_ICON_URI, "dark")}
     </>
   );
 }
@@ -77,25 +78,65 @@ export function BrandMark({ className, size = 24 }: { className?: string; size?:
  * logo keeps its mark beside its name instead.
  */
 export function BrandWordmark({ height = 20, className }: { height?: number; className?: string }) {
-  const width = Math.round(height * WORDMARK_RATIO);
-  const logo = (src: string, tone: "light" | "dark") => (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      key={tone}
-      src={src}
-      // i18n-exempt: the product's name, written the same in every language.
-      alt="AgenticOS"
+  const width = Math.round((height * KORRA_WORDMARK_WIDTH) / KORRA_WORDMARK_HEIGHT);
+  return (
+    <svg
+      role="img"
+      aria-label={APP_NAME}
+      data-testid="brand-wordmark"
+      viewBox={`0 0 ${KORRA_WORDMARK_WIDTH} ${KORRA_WORDMARK_HEIGHT}`}
       width={width}
       height={height}
-      className={cn("shrink-0", tone === "light" ? "brand-on-light" : "brand-on-dark", className)}
-      style={{ width, height }}
-      data-testid={tone === "light" ? "brand-wordmark" : "brand-wordmark-dark"}
-    />
+      className={cn("text-foreground block shrink-0 fill-current", className)}
+    >
+      {KORRA_PATHS.map((path) => (
+        <path key={path} d={path} />
+      ))}
+      <g className="fill-brand">
+        {OS_PATHS.map((path) => (
+          <path key={path} d={path} />
+        ))}
+      </g>
+    </svg>
   );
+}
+
+/** Use the full wordmark in headers and respect an operator's custom identity. */
+export function BrandIdentity({
+  size = 24,
+  wordmarkWidth = 136,
+}: {
+  size?: number;
+  wordmarkWidth?: number;
+}) {
+  const { appName, logoUrl } = useBranding();
+
+  if (logoUrl || appName !== APP_NAME) {
+    return (
+      <>
+        <BrandMark size={size} />
+        {appName}
+      </>
+    );
+  }
+
   return (
-    <>
-      {logo(WORDMARK_DATA_URI, "light")}
-      {logo(WORDMARK_DARK_DATA_URI, "dark")}
-    </>
+    <svg
+      role="img"
+      aria-label={appName}
+      viewBox={`0 0 ${KORRA_WORDMARK_WIDTH} ${KORRA_WORDMARK_HEIGHT}`}
+      width={wordmarkWidth}
+      height={(wordmarkWidth * KORRA_WORDMARK_HEIGHT) / KORRA_WORDMARK_WIDTH}
+      className="text-foreground block h-auto max-w-full fill-current"
+    >
+      {KORRA_PATHS.map((path) => (
+        <path key={path} d={path} />
+      ))}
+      <g className="fill-brand">
+        {OS_PATHS.map((path) => (
+          <path key={path} d={path} />
+        ))}
+      </g>
+    </svg>
   );
 }
