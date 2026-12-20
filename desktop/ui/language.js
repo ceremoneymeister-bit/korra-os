@@ -7,7 +7,7 @@ export const LANGUAGES = [
   "tr",
   "nl",
   "pt",
-  "uk",
+  "uk", "ru",
   "vi",
   "zh-hans",
   "zh-hant",
@@ -33,6 +33,17 @@ export function translated(text, language) {
   if (normalized.startsWith(prefix))
     return `${TRANSLATIONS[prefix]?.[language] ?? prefix}${normalized.slice(prefix.length)}`;
   return text;
+}
+
+export function preferredLanguage() {
+  const systemLanguage = languageOf(navigator.language);
+  try {
+    return languageOf(
+      localStorage.getItem("agenticos:start-language") || systemLanguage,
+    );
+  } catch {
+    return systemLanguage;
+  }
 }
 
 /** Only shell-owned UI is translated; instance names, errors and provider detail stay untouched. */

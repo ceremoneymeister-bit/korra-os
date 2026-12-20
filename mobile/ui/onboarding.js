@@ -4,7 +4,23 @@
  * Somebody with neither is told what a server is and where the desktop app is.
  */
 
+import { ru, russianServerError } from "./ru.js";
+
 const { invoke } = window.__TAURI__.core;
+const russian = navigator.language.toLowerCase().split("-")[0] === "ru";
+
+if (russian) {
+  document.documentElement.lang = "ru";
+  for (const element of document.querySelectorAll("[data-copy]")) {
+    element.textContent = ru[element.dataset.copy];
+  }
+  for (const element of document.querySelectorAll("[data-copy-label]")) {
+    element.setAttribute("aria-label", ru[element.dataset.copyLabel]);
+  }
+  for (const element of document.querySelectorAll("[data-copy-placeholder]")) {
+    element.placeholder = ru[element.dataset.copyPlaceholder];
+  }
+}
 
 const screens = [...document.querySelectorAll("[data-screen]")];
 const welcomeError = document.querySelector('[data-screen="welcome"] .error');
@@ -24,7 +40,8 @@ function show(name, focus = true) {
 }
 
 function say(element, message) {
-  element.textContent = String(message);
+  const text = String(message);
+  element.textContent = russian ? russianServerError(text) : text;
   element.hidden = false;
 }
 
