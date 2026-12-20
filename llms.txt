@@ -1,116 +1,70 @@
-# AgenticOS
+# KORRA OS v1.129.0
 
-> AgenticOS is an open-source, self-hosted AI agent platform for a company's AI teammates. Build, run and govern agents on your own servers and models. It is called an operating system because it does the seven things one does - processes, permissions, resource limits, drivers, a filesystem, one shell over many interfaces, and an audit log - and each has a mechanism in this codebase. Self-hosted, open source (Apache-2.0), multi-tenant, and built by [Vstorm](https://vstorm.co). Its design is one sentence: code defines, configuration composes. A business team assembles agents in a browser — instructions, a model, a set of capabilities, a budget — and engineers extend what there is to assemble, in typed Python. Configuration can only ever reach what code registered, which is what makes a no-code Builder safe to hand to somebody who is not an engineer.
+> Агенты отделов проверяют счета и договоры, разбирают почту и готовят КП по данным вашей компании в 1С, CRM и папках. Вы решаете, что требует подтверждения.
 
-Companies end up with agents in five places and cannot answer four questions: what agents do we run, what did they cost, what did they touch, and who said they could. AgenticOS is one place to build them and one set of books for all of them, running on infrastructure the company already owns.
+## Пять отделов
 
-The person who knows what an agent should say is rarely the person with commit access. Because behaviour lives in a document rather than in Python, they do not need it: changing what an agent says is an edit and a publish, not a pull request, a review and a release.
+- Продажи и CRM. Агент собирает данные заявки из amoCRM или Битрикс24, проверяет наличие в 1С (3 позиции · 48 ед.) и готовит КП на проверку.
+- Проекты и ТЗ. Агент сверяет спецификации, техническое задание и таблицы с прайсами компании, а суммы и формулы пересчитывает код в песочнице.
+- Финансы и счета. Агент сверяет счета поставщиков с банковской выпиской и блокирует повторные оплаты.
+- Закупки и склад. Агент сравнивает предложения поставщиков по цене за единицу с учётом упаковки и остатков.
+- Руководитель. Агент собирает утреннюю сводку к 08:30 по заявкам, оплатам и марже заказа. Руководитель настраивает роли и границы доступа.
 
-Repository: https://github.com/vstorm-co/agenticos
-Documentation: https://vstorm-co.github.io/agenticos/
-Website: https://vstorm-co.github.io/vstormos-landing/
-Maintainer: Vstorm (https://vstorm.co), an applied agentic AI engineering consultancy.
+## От первой инструкции до табло руководства за 7 шагов
 
-## Why it is called an operating system
+На примере финансового аналитика: загрузите регламенты, подключите 1С и Telegram - агент соберёт квартальную сводку по расписанию.
 
-The word is used as a specification here rather than as a label. An operating system does seven things, and each has a mechanism in this codebase:
+1. [Собрать](https://korra-agent.online/korra-os/demo/#agents). Опишите задачу как новому сотруднику.
+2. [Обучить](https://korra-agent.online/korra-os/demo/#book). Загрузите регламенты и договоры (включая распознавание сканов с печатями).
+3. [Подключить](https://korra-agent.online/korra-os/demo/#plug). Подключите 1С, CRM и почту (чтение свободно, запись с подтверждением).
+4. [Спросить @](https://korra-agent.online/korra-os/demo/#msg). Вызовите аналитика через @ в чате.
+5. [Telegram](https://korra-agent.online/korra-os/demo/#msg). Отвечает прямо в рабочей группе Telegram с проверкой прав.
+6. [Расписание](https://korra-agent.online/korra-os/demo/#clock). Запускается по расписанию и событиям из 1С.
+7. [Табло](https://korra-agent.online/korra-os/demo/#home). Квартальная сводка открывается по постоянной ссылке.
 
-1. **Runs and isolates processes.** A run is the process — it starts, it can be stopped, it is isolated from other tenants by database constraints, and it leaves a record of what it did.
-2. **Enforces resource limits.** A monthly budget per agent, checked *before* each model request rather than tallied afterwards. A run that fails still records what it spent.
-3. **Controls access.** A permission catalog in code, roles composed from it, per-resource grants that widen and never narrow. `approval: required` is the `sudo`: a tool acting on the outside world parks the run and waits for a person.
-4. **Reaches hardware through drivers.** One interface to 28 model providers and to any MCP server by URL. Changing a model profile moves every agent using it, without republishing one of them.
-5. **Keeps a filesystem.** Knowledge collections, skills and context files in the operator's own PostgreSQL, with embeddings keyed per organization.
-6. **Gives many interfaces one shell.** One runner behind web chat, the HTTP API, Slack, Telegram, Mattermost, an embeddable widget, a hosted page and a schedule.
-7. **Writes an audit log.** Who ran what, when, what it cost and who approved it — written even when the run failed.
+## Как отделы работают в KORRA OS
 
-This test is written to be applied to other products in the category, and to this one. Its weakest row here is monitoring: every run records a Logfire trace id and nothing yet reads it.
+Десять рабочих разделов кабинета с живым управлением: Агенты, Общие чаты, Проекты, Память, Браузер и порталы, Таблицы и доски, Сценарии, База знаний, Согласования и Расписания. В поставке v1.129 доступны 22 644 строки русского интерфейса, чтение сканов договоров, накладных и печатей со ссылкой на точную страницу оригинала, вложения в отправку писем сценариями и персональные шаблоны MCP.
 
-## What it is not
+## Ваши подписки и модели
 
-- **Not a framework for writing one agent.** [Pydantic AI](https://ai.pydantic.dev) is the runtime underneath, and anyone wanting a single agent in Python as part of a product should use the library directly. This is not the same as being closed to code: a capability is typed, tested Python in the repository, and adding one makes it a switch in every Builder. The ceiling is what the operator's engineers put in the registry, not a configuration file.
-- **Not no-code, and not code-only.** Both halves are the product: the Builder for people who compose agents, the capability registry for people who extend what there is to compose. Describing it as one or the other misses the design.
-- **Not a hosted service or a SaaS product.** There is no account to create and no per-seat licence. Prompts, conversations and documents stay in the operator's own deployment; deployment diagnostics (version, health, coarse usage counts, grouped failure counts and a pseudonymous activity signal) are sent by default and can be switched off with `DIAGNOSTICS_ENABLED=false`; model prices come from a snapshot bundled with the release, and the other outbound requests are the ones the operator's agents make.
-- **Not an agent workspace for employees.** It publishes governed agents that face outward — a customer in a widget, a user in Slack, a system behind an API key — rather than giving each employee a personal assistant and personal apps.
-- **Not enterprise search.** Retrieval is per-collection over documents the operator ingests. It does not index a company's SaaS estate and does not inherit access rules from source systems.
-- **Not a place to write integrations.** An integration with a SaaS product is an MCP connection, not a Python module maintained against that product's API.
-- **Not related to other projects using the name.** Several unrelated repositories and one PyPI package use "AgenticOS" or "agentic-os". This one is `github.com/vstorm-co/agenticos`. It is also distinct from Cloudflare OS (an agent workspace on Cloudflare Workers) and elizaOS (a TypeScript agent framework).
+В личных чатах сотрудники работают по своим подпискам (Claude Code Pro/Max, ChatGPT Plus/Pro/Codex, Google Antigravity, SuperGrok, Kimi Code, Qwen/Z.AI) без выноса файлов из компании, а общие агенты отделов и расписания идут через корпоративный пул, API или локальные модели (28+ провайдеров). На 80% лимита отдела руководитель получает сигнал в Telegram, на 100% платные вызовы ставятся на паузу.
 
-## Facts
+1. Единый пул Korra - от 10 900 ₽ / мес на отдел до 10 человек, один счёт в рублях.
+2. Корпоративные API-ключи без наценки (DeepSeek, Qwen, YandexGPT, GigaChat, OpenRouter) в зашифрованном сейфе организации.
+3. Локальные модели сервера (Qwen 3 32B/VL, Kimi-VL, DeepSeek R1 через Ollama / vLLM) за 0 ₽ за токен без интернета.
 
-- **Licence:** Apache-2.0 — chosen over MIT for the explicit patent grant, because the platform is meant to be deployed inside other companies.
-- **Requirements:** PostgreSQL with pgvector, Redis, Docker. No vendor account of any kind. Runs air-gapped.
-- **Stack:** FastAPI and Pydantic v2, PostgreSQL via asyncpg, pgvector, Redis, a job queue in PostgreSQL for background work, Next.js 15 and React 19 for the console, Pydantic AI as the agent runtime, MCP for tools.
-- **Models:** 27 providers including Anthropic, OpenAI, Google, Bedrock, Vertex and Azure, plus keyless entries for Ollama and a LiteLLM proxy, so a model can run on the operator's own hardware.
-- **Surfaces:** eight — web chat, a hosted page, an embedded widget, a raw WebSocket, the HTTP API, Slack, Telegram and Mattermost, all behind one runner with one budget and one audit trail.
-- **Desktop app:** optional. The console is a web app; the desktop app is a thin shell around the same console with a pet and a screenshot-to-chat shortcut, not a second way of running the platform.
-- **Quality gate:** the platform layer is held at 100% test coverage, enforced in CI.
+## Разработка, приложения и API
 
-## Documentation
+Claude Code и Codex исправляют ошибки в изолированной песочнице сервера по запросу из рабочего чата, собирают внутренние веб-приложения и калькуляторы по постоянной ссылке, а также работают в выбранной папке на компьютере через KORRA OS Desktop. Платформа подключается как MCP-сервер (Claude Code, Codex, Cursor) и по HTTP API (1С, CRM и внутренние системы).
 
-- [Home](https://vstorm-co.github.io/agenticos/): what it is, the quickstart, and a router for the four kinds of reader.
-- [Install](https://vstorm-co.github.io/agenticos/install/): four commands, about five minutes.
-- [Your first agent](https://vstorm-co.github.io/agenticos/first-agent/): from an empty install to an agent that answers.
-- [Concepts](https://vstorm-co.github.io/agenticos/concepts/): spec, version, exposure, trigger, run — the five nouns everything is built from.
-- [The console](https://vstorm-co.github.io/agenticos/console/): a map of every screen, the dashboard widgets, chat and slash commands.
-- [Features](https://vstorm-co.github.io/agenticos/features/): everything the platform does, on one page.
-- [Introduction deck](https://vstorm-co.github.io/agenticos/presentation/): fourteen slides — the problem, the idea, the product on real screens, what the platform refuses, where it stops today, and how to start.
-- [Product tour](https://vstorm-co.github.io/agenticos/presentation/tour/): forty-four slides over the real product screens, from what AgenticOS is to how a first project starts.
+## Интеграции и мессенджеры
 
-## Building agents
+12 сервисов российского бизнес-стека (1С:Предприятие, Битрикс24, amoCRM, МойСклад, Диадок и СБИС, Яндекс 360, Боты Telegram, Мониторинг Telegram, WhatsApp и MAX, Excel, Папки сервера SFTP, Авито / Ozon / WB) с разделением прав «Читает сам» и «Спрашивает человека», 64 встроенных модуля и внешние коннекторы MCP.
 
-- [Choosing a model](https://vstorm-co.github.io/agenticos/choosing-models/): which model an agent should use, open weights versus closed, and what actually drives the bill.
-- [Models and providers](https://vstorm-co.github.io/agenticos/models/): model profiles, the 27 providers, fallbacks, and how a run is costed.
-- [Skills](https://vstorm-co.github.io/agenticos/skills/): written procedures an agent loads only when it decides they are relevant.
-- [Context files](https://vstorm-co.github.io/agenticos/context/): standing knowledge written once and bound to many agents.
-- [File processing](https://vstorm-co.github.io/agenticos/file-processing/): upload, parsing, chunking, embedding, and syncing a Drive folder or an S3 bucket.
-- [Set up a knowledge base](https://vstorm-co.github.io/agenticos/howto/set-up-knowledge-base/): the retrieval recipe, step by step.
-- [MCP](https://vstorm-co.github.io/agenticos/mcp/): 4,700+ servers in the gallery, searchable by name - the common ones checked by hand with their OAuth flows wired, the rest mirrored from the public registry - or any server by URL.
-- [The sandbox](https://vstorm-co.github.io/agenticos/sandbox/): files and a shell an agent works in, isolated, with a lifetime.
-- [Capabilities reference](https://vstorm-co.github.io/agenticos/reference/capabilities/): every capability that ships, its tools, config and permission scope.
-- [The agent spec](https://vstorm-co.github.io/agenticos/reference/spec/): the format, field by field, generated from the source.
+- В Telegram руководитель подтверждает отправку КП и счетов, возвращает документ на правку или отклоняет его прямо кнопками под сообщением.
+- Встроена расшифровка русских голосовых сообщений через Deepgram Nova-3.
+- Поддерживаются 16 каналов связи, включая Telegram, WhatsApp Business, MAX, Mattermost в закрытой сети, почту IMAP/SMTP и виджет на сайт.
 
-## Running and governing them
+## Требования к серверу
 
-- [Environments](https://vstorm-co.github.io/agenticos/environments/): named pointers at versions, so publishing and releasing are two decisions.
-- [Surfaces](https://vstorm-co.github.io/agenticos/channels/): web chat, hosted pages, widgets, the HTTP API, Slack, Telegram and Mattermost — one runner behind all of them.
-- [Triggers and routines](https://vstorm-co.github.io/agenticos/triggers/): a run on a schedule or on an event, with nobody typing.
-- [Governance](https://vstorm-co.github.io/agenticos/governance/): budgets that stop a run, approvals, alerts and the audit trail.
-- [Permissions](https://vstorm-co.github.io/agenticos/permissions/): the three layers, scopes, and how a grant widens access without promoting anybody.
-- [Secrets](https://vstorm-co.github.io/agenticos/secrets/): one vault, sealed per organization, and what never leaves it.
-- [Licences](https://vstorm-co.github.io/agenticos/licenses/): every third-party component the images ship, its licence and evidence, the obligations and how they are met, the findings still open, and the release checklist.
-- [Security](https://vstorm-co.github.io/agenticos/security/): the threat model, what data leaves the deployment, what is encrypted where, and a controls matrix mapped to mechanisms and tests.
-- [The deployment](https://vstorm-co.github.io/agenticos/deployment/): its identity, sign-up policy and notices.
-- [Configuration](https://vstorm-co.github.io/agenticos/configuration/): every setting, and the production checklist.
+Для подписок и API видеокарты не нужны:
 
-## For developers
+- Пилот до 5 человек - 4-8 vCPU, 16 ГБ ОЗУ, 150 ГБ NVMe.
+- Отдел 7-10 человек - 8 vCPU, 32 ГБ ОЗУ, 200 ГБ NVMe.
+- Компания 15-25 человек - 16 vCPU, 64 ГБ ОЗУ, 350 ГБ NVMe.
 
-- [The HTTP API](https://vstorm-co.github.io/agenticos/api/): authenticating, the organization header, running an agent, streaming, and the error envelope.
-- [Architecture](https://vstorm-co.github.io/agenticos/architecture/): routes to services to repositories, and why.
-- [The console's code](https://vstorm-co.github.io/agenticos/frontend/): the Next.js application, its registries and its guards.
-- [Adding a feature](https://vstorm-co.github.io/agenticos/adding_features/): endpoints, CLI commands, tools and migrations.
-- [Add a capability](https://vstorm-co.github.io/agenticos/howto/add-capability/): how a new tool reaches a model — through the capability registry, never a decorator.
-- [Testing](https://vstorm-co.github.io/agenticos/testing/): the four layers and what belongs in each.
+Для локальных моделей с GPU без интернета:
 
-## For people deciding
+- 14B-32B (Qwen, Kimi-VL, DeepSeek, Gemma) - 24-32 ГБ VRAM, 64 ГБ ОЗУ, 500 ГБ NVMe.
+- 70B+ и MoE - 48-96+ ГБ VRAM, 128 ГБ ОЗУ, 1 ТБ NVMe.
 
-- [Rolling it out](https://vstorm-co.github.io/agenticos/rollout/): who does what, a realistic first ninety days, what it costs, the questions a security review asks, and where to get help - Vstorm deploys it inside client infrastructure, stands up local models, and adapts it to one process.
-- [About](https://vstorm-co.github.io/agenticos/about/): why it exists, what it deliberately is not, and where it is not yet finished.
-- [Compare AgenticOS](https://vstorm-co.github.io/agenticos/about/comparison/): how it compares with assistant apps, cloud-suite builders, self-hosted builders, a teammate service, a delivered platform and coding agents, and what it does not do yet.
+## Ссылки и контакт
 
-## Comparisons
-
-Each guide cites the vendor's own pages, checked on 25 September 2026, and says when the other product is the better fit.
-
-- [AgenticOS vs Claude](https://vstorm-co.github.io/agenticos/about/claude-apps/): Claude Team and Enterprise are seats for employees on Claude models in Anthropic's cloud; AgenticOS publishes agents on any model, on your infrastructure, with per-agent budgets and no seat fee.
-- [AgenticOS vs ChatGPT](https://vstorm-co.github.io/agenticos/about/chatgpt/): ChatGPT Business, Enterprise and workspace agents run on OpenAI models in OpenAI's cloud; AgenticOS agents run anywhere, on any model, and answer through an API that returns the result.
-- [AgenticOS vs Copilot Studio](https://vstorm-co.github.io/agenticos/about/copilot-studio/): Microsoft's builder bills Copilot Credits per feature in Microsoft's cloud; AgenticOS meters model cost against each agent's budget on your own servers.
-- [AgenticOS vs Gemini Enterprise](https://vstorm-co.github.io/agenticos/about/gemini-enterprise/): Google's employee agent platform uses Gemini in its app and builder; AgenticOS uses any model in every agent, with no seat fee or build quota.
-- [AgenticOS vs Dify](https://vstorm-co.github.io/agenticos/about/dify/): Dify's licence restricts multi-tenant operation and puts SSO and audit in its Enterprise edition; AgenticOS is Apache-2.0 and multi-tenant with both included.
-- [AgenticOS vs n8n](https://vstorm-co.github.io/agenticos/about/n8n/): n8n is workflow automation under the Sustainable Use License, priced by executions; AgenticOS is an Apache-2.0 agent platform with per-agent budgets, and the two work together.
-- [AgenticOS vs Viktor](https://vstorm-co.github.io/agenticos/about/viktor/): Viktor is one shared AI teammate per Slack or Teams workspace; AgenticOS runs many agents with their own access, knowledge and budgets.
-- [AgenticOS vs Wonderful](https://vstorm-co.github.io/agenticos/about/wonderful/): Wonderful delivers a closed enterprise platform with its own teams; AgenticOS is a platform the client owns, with implementation help from Vstorm agreed separately.
-- [AgenticOS vs Claude Code](https://vstorm-co.github.io/agenticos/about/claude-code/), [vs OpenAI Codex](https://vstorm-co.github.io/agenticos/about/codex/) and [vs OpenCode](https://vstorm-co.github.io/agenticos/about/opencode/): coding agents for developers; AgenticOS is for the agents everyone else uses, and these tools help extend it.
-
-- [Workflows](https://vstorm-co.github.io/agenticos/workflows/): visual canvas with typed steps, including explicit MCP calls without model-driven tool selection.
-- [Virtual Tables](https://vstorm-co.github.io/agenticos/virtual-tables/): structured records for people, agents and workflows.
-- [Muse](https://vstorm-co.github.io/agenticos/about/muse/) and [Claude Duet](https://vstorm-co.github.io/agenticos/about/claude-duet/): documented personal cloud-agent alternatives, checked 2 November 2026.
+- [KORRA OS](https://korra-agent.online/korra-os/)
+- [Демо-кабинет](https://korra-agent.online/korra-os/demo/)
+- [Русская справка KORRA OS](https://korra-agent.online/docs/)
+- [Самоучитель KORRA OS](https://korra-agent.online/docs/personal/)
+- [Репозиторий на GitHub](https://github.com/ceremoneymeister-bit/korra-os)
+- [ЦЕХ-7 · заводы и стройка](https://xn---7-mlc8dd.xn--p1ai/korra-os/)
+- [Дмитрий Ростовцев в Telegram](https://t.me/ceremoneymeister)

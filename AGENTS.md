@@ -1,4 +1,4 @@
-# AGENTS.md — AgenticOS
+# AGENTS.md - KORRA OS
 
 The canonical instruction file for coding agents in this repository: Claude Code,
 Codex, OpenCode and others. `CLAUDE.md` links here for Claude Code's native loader;
@@ -357,7 +357,7 @@ retranslated is how a stale translation stops being visible.
 
 ## Releases
 
-Release cadence follows the [maintainer decision in discussion #3208](https://github.com/vstorm-co/agenticos/discussions/3208#discussioncomment-19796269): merge reviewed, green PRs independently and prepare one manual combined cut per day. Do not restore a one-release-per-PR requirement. Urgent hotfixes may ship separately through the same checks and production approval.
+Release cadence policy: merge reviewed, green PRs independently and prepare one manual combined cut per day. Do not restore a one-release-per-PR requirement. Urgent hotfixes may ship separately through the same checks and production approval.
 
 Versions follow [Semantic Versioning](https://semver.org) from 1.0.0 onwards, except
 that the major stays 1 (below); every release before 1.0.0 was `0.0.N`. CHANGELOG.md
@@ -366,7 +366,7 @@ judged by someone running a deployment, not by the size of the diff:
 
 | Bump | When the release contains |
 |---|---|
-| MAJOR | Not used: AgenticOS stays on major version 1. A change an existing deployment has to act on - a removed or renamed API route, field or setting, a spec that no longer loads or must be republished, a migration that drops data, a changed default that alters stored behaviour - ships as the next MINOR. Its commit still carries `!` and a `BREAKING CHANGE:` footer, and its changelog entry says what to do |
+| MAJOR | Not used: KORRA OS stays on major version 1. A change an existing deployment has to act on - a removed or renamed API route, field or setting, a spec that no longer loads or must be republished, a migration that drops data, a changed default that alters stored behaviour - ships as the next MINOR. Its commit still carries `!` and a `BREAKING CHANGE:` footer, and its changelog entry says what to do |
 | MINOR | Something new a member or operator can do: a feature, a capability or tool, an endpoint, a setting, a new screen. Backwards compatible |
 | PATCH | Fixes, documentation, dependency updates and refactors with no new behaviour |
 

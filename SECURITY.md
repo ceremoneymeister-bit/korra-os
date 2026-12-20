@@ -1,62 +1,15 @@
-# Security
+# Политика безопасности KORRA OS
 
-**English** · [Polski](SECURITY.pl.md) · [Deutsch](SECURITY.de.md) · [Español](SECURITY.es.md)
+## Поддерживаемые версии
 
-> [!IMPORTANT]
-> The English text is the authoritative one. A translation is a convenience, and
-> where the two disagree, report the vulnerability against what this file says.
+Обновления безопасности выпускаются для актуальной ветки `main` (`v1.129.x-ru`).
 
-## Reporting a vulnerability
+## Как сообщить об уязвимости
 
-Report vulnerabilities through a [private security advisory](https://github.com/vstorm-co/agenticos/security/advisories/new). Do not post exploit details in public issues. Please include:
+Пожалуйста, не публикуйте сведения о найденных уязвимостях в открытых задачах (Issues) до выпуска исправления.
 
-- Affected version / commit
-- Steps to reproduce
-- Impact assessment (data exposure / privilege escalation / DoS / …)
+Направьте описание проблемы, шаги воспроизведения и затронутый компонент напрямую:
+- Telegram: [@ceremoneymeister](https://t.me/ceremoneymeister)
+- Сайт проекта: [korra-agent.online/korra-os](https://korra-agent.online/korra-os/)
 
-We aim to acknowledge within 48h and ship a fix within 7 days for high-severity issues.
-
----
-
-## Security model
-
-The threat model, the data-flow statement (what leaves the deployment and to
-whom), what is encrypted where, and the controls matrix — each control mapped to
-the mechanism that satisfies it and the test that holds it true — live in one
-copy on the [Security](https://vstorm-co.github.io/agenticos/security/) page
-(`docs/security.md`). This file keeps only the two things a repository's
-`SECURITY.md` is read for: how to report a vulnerability, above, and the
-production hardening checklist, below. Where personal data lives and what a
-deletion reaches is [Data protection](docs/data-protection.md); the components
-the images ship and their licences are [Licences](docs/licenses.md).
-
-## Hardening checklist for production
-
-- [ ] Rotate `SECRET_KEY` and `API_KEY` from generated defaults.
-- [ ] Set `DEBUG=false` and `ENVIRONMENT=production`.
-- [ ] Restrict `CORS_ORIGINS` to your domain(s).
-- [ ] Tune `RATE_LIMIT_RUN_PER_MINUTE` / `RATE_LIMIT_EMBED_PER_MINUTE` in `.env`.
-- [ ] Review the rate limits on every public surface — the embed widget's
-      messages-per-visitor limit and each channel bot's per-sender
-      `rate_limit_rpm`. The console's own routes are not metered, except writes to
-      Virtual Tables, which count against `RATE_LIMIT_TABLE_WRITES_PER_MINUTE`, and
-      record comments and memory claims and notes, held to 20 and 30 a minute per member.
-- [ ] Review the Virtual Tables limits (`TABLES_MAX_PER_ORGANIZATION`,
-      `TABLES_MAX_RECORDS_PER_TABLE`, `TABLES_MAX_RECORD_BYTES`) and the retention of
-      their receipts, outbox and history (`TABLES_RECEIPT_TTL_HOURS`,
-      `TABLES_OUTBOX_RETENTION_DAYS`, `TABLES_HISTORY_RETENTION_DAYS`).
-- [ ] Behind a proxy or CDN, set `RATE_LIMIT_TRUST_FORWARDED_FOR=true` **and**
-      make sure the API is not also reachable directly — otherwise every
-      visitor shares one bucket, or the header can be forged. The limiter reads
-      the rightmost `X-Forwarded-For` hop (the one your proxy appended), so put
-      exactly one trusted proxy in front; with two, collapse the header to a
-      single hop at your edge.
-- [ ] Enforce HTTPS at the proxy layer.
-- [ ] Run `pip-audit` / `bun audit` in CI for dependency vulnerabilities.
-- [ ] Configure database backups + restore test schedule.
-
-## Known limitations
-
-- **MFA:** no built-in second factor for local passwords. With generic OIDC SSO, enforce MFA at your identity provider.
-- **SSO:** generic OIDC discovery (authorization code with PKCE), Google OAuth, LDAP and Kerberos are supported. Native SAML and SCIM are not supported; see [Directory](docs/directory.md).
-- **No automatic PII redaction** in logs — be careful what you log.
+Мы подтвердим получение сообщения, проверим воспроизводимость на чистом стенде и подготовим исправление.

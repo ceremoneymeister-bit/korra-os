@@ -1,14 +1,14 @@
-# AgenticOS documentation.
+# KORRA OS documentation.
 #
 # `docs/` is both the site and the repository's own engineering notes, and that
 # is deliberate: a second copy of "how a capability works" written for outsiders
 # is a copy that disagrees with the one contributors read. The nav below decides
 # what an outside reader meets first; nothing is duplicated for them.
-site_name: AgenticOS
-site_description: Open-source, self-hosted AI agent platform for your company's AI teammates.
-site_url: https://vstorm-co.github.io/agenticos/
-repo_url: https://github.com/vstorm-co/agenticos
-repo_name: vstorm-co/agenticos
+site_name: KORRA OS
+site_description: Корпоративная платформа ИИ-агентов для установки на сервер вашей компании.
+site_url: https://korra-agent.online/docs/
+repo_url: https://github.com/ceremoneymeister-bit/korra-os
+repo_name: ceremoneymeister-bit/korra-os
 edit_uri: edit/main/docs/
 
 docs_dir: docs
@@ -33,7 +33,7 @@ exclude_docs: |
 theme:
   name: material
   language: en
-  # The AgenticOS character (on the black header, its dark variant) and the app
+  # The KORRA OS character (on the black header, its dark variant) and the app
   # icon as the favicon, copied from `brand/` by `frontend/scripts/gen-logo.ts`.
   # The console reads the same drawings as data URIs, so the site header, the
   # browser tab, the app's sidebar, the home page and the README show one face.
@@ -159,7 +159,7 @@ plugins:
           default: true
           name: English
           build: true
-          site_description: Open-source, self-hosted AI agent platform for your company's AI teammates.
+          site_description: Корпоративная платформа ИИ-агентов для установки на сервер вашей компании.
         - locale: pl
           name: Polski
           build: true
@@ -250,7 +250,7 @@ plugins:
             filters: ["!^_"]
 
 nav:
-  - AgenticOS: index.md
+  - KORRA OS: index.md
   - Features: features.md
   - Use cases:
       - use-cases.md
@@ -423,7 +423,7 @@ nav:
 extra:
   social:
     - icon: material/web
-      name: AgenticOS website
-      link: https://vstorm-co.github.io/vstormos-landing/
+      name: KORRA OS website
+      link: https://korra-agent.online/korra-os/
     - icon: fontawesome/brands/github
-      link: https://github.com/vstorm-co/agenticos
+      link: https://github.com/ceremoneymeister-bit/korra-os
