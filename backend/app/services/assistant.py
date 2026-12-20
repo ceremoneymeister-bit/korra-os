@@ -480,6 +480,8 @@ class AssistantService:
             # Somebody already has an agent by that name; the assistant takes the
             # next free one rather than failing to exist.
             name = _fallback_name(template)
+        handle = slugify(name)
+        name = template.display_name if name == template.name else f"{template.display_name} (KORRA OS)"
         # Its skills - this platform's good practice for building agents (#2069) -
         # installed from the gallery the way a template install installs them.
         skills = await self.registry.template_skills(installer, template)
@@ -509,7 +511,7 @@ class AssistantService:
         # No model here: `_publish_when_possible` picks one, and keeps a model it
         # finds in the draft as somebody's deliberate choice (#2483).
         agent = await self.registry.create(
-            installer, spec, visibility=Visibility.ORG, choose_model=False
+            installer, spec, visibility=Visibility.ORG, choose_model=False, slug=handle
         )
         from app.services.agent_defaults import baseline
 
@@ -616,7 +618,10 @@ class AssistantService:
             agent_id=agent.id,
             slug=agent.slug,
             name=agent.name,
-            named_by_default=agent.name in (_template().name, _fallback_name(_template())),
+            named_by_default=agent.name in (
+                _template().name, _fallback_name(_template()),
+                _template().display_name, f"{_template().display_name} (KORRA OS)",
+            ),
             greeting=row.greeting,
             avatar_url=agent.avatar_url,
             avatar_color=agent.avatar_color,

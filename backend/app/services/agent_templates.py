@@ -27,6 +27,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 from app.core.config import settings
+from app.services.korra_agent_text import STARTERS, TEMPLATES
 from app.services.skill_library import split_frontmatter
 
 logger = logging.getLogger(__name__)
@@ -43,6 +44,8 @@ AVATAR = "avatar.png"
 # Architect - and what it is, instructions and settings, is what a new agent
 # starts with, so "what a good agent has" is written once (#2301).
 STARTER_TEMPLATE = "general/agenticos"
+# Existing links and mentions use this handle even when the display name changes.
+STARTER_SLUG = "agenticos"
 AGENTICOS_ONLY = frozenset({"computer_use", "browser_use", "coding_agent"})
 
 
@@ -74,6 +77,10 @@ class AgentTemplate:
     """What a person still has to provide: `collection`, `context`, `sandbox`."""
 
     budget_usd: float | None = None
+
+    @property
+    def display_name(self) -> str:
+        return TEMPLATES.get(self.key, (self.name, ""))[0]
 
     unattended_approval: Literal["wait", "continue"] = "continue"
     """What a gated call does when nobody follows the run. New agents carry on (#3959)."""
@@ -257,7 +264,7 @@ def _read(folder: Path, *, industry: str) -> AgentTemplate:
     return AgentTemplate(
         key=f"{industry}/{folder.name}",
         name=str(metadata.get("name") or folder.name),
-        description=description,
+        description=TEMPLATES.get(f"{industry}/{folder.name}", ("", description))[1],
         instructions=instructions,
         capabilities=tuple(_binding(item) for item in capabilities),
         skills=_strings(metadata.get("skills")),
@@ -266,7 +273,7 @@ def _read(folder: Path, *, industry: str) -> AgentTemplate:
         attach=_strings(metadata.get("attach")),
         budget_usd=float(budget) if isinstance(budget, int | float) else None,
         unattended_approval=unattended,
-        starters=_strings(metadata.get("starters")),
+        starters=tuple(STARTERS.get(t, t) for t in _strings(metadata.get("starters"))),
         avatar=avatar if (avatar := folder / AVATAR).is_file() else None,
     )
 

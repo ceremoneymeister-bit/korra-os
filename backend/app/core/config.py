@@ -31,7 +31,7 @@ from app.core.sanitize import (
 SmtpTlsMode = Literal["auto", "implicit", "starttls"]
 """How an encrypted SMTP connection is opened: chosen by the port, or forced."""
 
-PRODUCT_NAME = "AgenticOS"
+PRODUCT_NAME = "KorraOS"
 """The product's own name where the backend shows one, until an operator renames the deployment.
 
 Resolved through `DeploymentSettingsService.app_name_or`, which prefers the name set
@@ -114,7 +114,7 @@ class Settings(BaseSettings):
             )
         return self
 
-    PROJECT_NAME: str = "AgenticOS"
+    PROJECT_NAME: str = "KorraOS"
     API_V1_STR: str = "/api/v1"
     UPDATE_AGENT_SOCKET: Path | None = None
     UPDATE_PIPELINE_URL: str | None = None

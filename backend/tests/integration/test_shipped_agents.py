@@ -62,14 +62,14 @@ async def test_opening_an_old_organization_installs_agenticos_but_not_the_archit
 ) -> None:
     ctx = await _owner(db)
     await AssistantService(db).state(ctx)
-    assert set(await _agents(db, ctx)) == {"AgenticOS"}
+    assert set(await _agents(db, ctx)) == {"Директор"}
 
 
 async def test_installing_the_architect_gives_both_memory(db: AsyncSession) -> None:
     ctx = await _owner(db)
     await AssistantService(db).install(ctx)
     agents = await _agents(db, ctx)
-    assert set(agents) == {"AgenticOS", "Architect"}
+    assert set(agents) == {"Директор", "Архитектор"}
     for agent in agents.values():
         assert "memory_files" in {
             binding.id for binding in AgentSpec.model_validate(agent.draft_spec).capabilities
@@ -170,7 +170,7 @@ async def test_refresh_keeps_published_model_and_unpublished_budget(
     ctx = await _owner(db)
     await AssistantService(db).install(ctx)
     registry = AgentRegistryService(db)
-    agent = (await _agents(db, ctx))["Architect"]
+    agent = (await _agents(db, ctx))["Архитектор"]
     profile = ModelProfile(
         id=uuid4(),
         organization_id=ctx.organization_id,
@@ -253,7 +253,7 @@ async def test_refresh_keeps_published_model_and_unpublished_budget(
 async def test_custom_prompt_and_removed_tools_are_preserved(db: AsyncSession) -> None:
     ctx = await _owner(db)
     await AssistantService(db).install(ctx)
-    agent = (await _agents(db, ctx))["AgenticOS"]
+    agent = (await _agents(db, ctx))["Директор"]
     registry = AgentRegistryService(db)
     old = AgentSpec.model_validate(agent.draft_spec)
     await agent_repo.update(
@@ -352,7 +352,7 @@ async def test_archived_starters_are_not_recreated_or_republished(db: AsyncSessi
 
     ctx = await _owner(db)
     await AssistantService(db).install(ctx)
-    agent = (await _agents(db, ctx))["AgenticOS"]
+    agent = (await _agents(db, ctx))["Директор"]
     await agent_repo.update(db, agent=agent, update_data={"status": AgentStatus.ARCHIVED.value})
     await AssistantService(db).install(ctx)
     assert len(await _agents(db, ctx)) == 2
@@ -364,7 +364,7 @@ async def test_a_draft_prompt_edit_does_not_get_published_by_an_upgrade(db: Asyn
     ctx = await _owner(db)
     await AssistantService(db).install(ctx)
     registry = AgentRegistryService(db)
-    agent = (await _agents(db, ctx))["AgenticOS"]
+    agent = (await _agents(db, ctx))["Директор"]
     old = AgentSpec.model_validate(agent.draft_spec)
     await agent_repo.update(
         db, agent=agent, update_data={"shipped_template": baseline(STARTER, old)}
@@ -388,7 +388,7 @@ async def test_a_foreign_agent_is_refused_even_when_its_defaults_are_current(
     ctx = await _owner(db)
     other = await _owner(db)
     await AssistantService(db).install(ctx)
-    agent = (await _agents(db, ctx))["AgenticOS"]
+    agent = (await _agents(db, ctx))["Директор"]
     with pytest.raises(NotFoundError):
         await ShippedAgentService(db).refresh(other, agent, STARTER)
 
@@ -399,7 +399,7 @@ async def test_published_custom_tool_bindings_stay_typed_during_prompt_refresh(
     ctx = await _owner(db)
     await AssistantService(db).install(ctx)
     registry = AgentRegistryService(db)
-    agent = (await _agents(db, ctx))["Architect"]
+    agent = (await _agents(db, ctx))["Архитектор"]
     original = AgentSpec.model_validate(agent.draft_spec)
     old = original.model_copy(update={"instructions": "Old shipped guidance"})
     profile = ModelProfile(
@@ -461,7 +461,7 @@ async def _pinned_starter(db: AsyncSession, ctx: AuthContext) -> tuple[Agent, Ag
     await db.flush()
     await AssistantService(db).install(ctx)
     agents = await _agents(db, ctx)
-    architect, starter = agents["Architect"], agents["AgenticOS"]
+    architect, starter = agents["Архитектор"], agents["Директор"]
     assert architect.current_version_id is not None and starter.current_version_id is not None
     assert AgentSpec.model_validate(starter.draft_spec).subagents == []
     pin = SubagentRef(agent_id=architect.id, agent_version_id=architect.current_version_id)
@@ -635,7 +635,7 @@ async def test_review_applies_shipped_instructions_and_preserves_user_settings(
 
     ctx = await _owner(db)
     await AssistantService(db).install(ctx)
-    agent = (await _agents(db, ctx))["AgenticOS"]
+    agent = (await _agents(db, ctx))["Директор"]
     registry = AgentRegistryService(db)
     service = ShippedAgentService(db)
     original = AgentSpec.model_validate(agent.draft_spec)
@@ -704,7 +704,7 @@ async def test_bundled_context_waits_as_a_proposal_and_is_not_duplicated(
 
 
 @pytest.mark.parametrize(
-    "name,key", [("AgenticOS", "general/agenticos"), ("Architect", "general/platform-assistant")]
+    "name,key", [("Директор", "general/agenticos"), ("Архитектор", "general/platform-assistant")]
 )
 async def test_retired_projects_preserves_the_shipped_model_and_platform_connection(
     db: AsyncSession, name: str, key: str

@@ -111,6 +111,7 @@ def build_image_toolset(
     model_id: str,
     api_key: str | None,
     tool_settings: dict[str, Any],
+    codex_model_spec: Any = None,
 ) -> FunctionToolset[Any]:
     """A `generate_image` tool bound to one image model and its key.
 
@@ -136,7 +137,8 @@ def build_image_toolset(
             A JSON reference to the generated image, already on its way to the
             user.
         """
-        if api_key is None:
+        is_codex_sub = model_id.startswith("codex-subscription:")
+        if api_key is None and not is_codex_sub:
             # Unreachable once published - a missing required secret is refused at
             # publish and again at build. It is a retry rather than a crash for
             # the preview and test paths that build without a key: the run
@@ -148,6 +150,41 @@ def build_image_toolset(
         if isinstance(slot, str):
             return slot
         async with slot:
+            if is_codex_sub:
+                from app.agents.capabilities.image_generation._codex import (
+                    CodexImageGenerationError,
+                    CodexSubscriptionUnavailable,
+                    generate_codex_subscription_image,
+                )
+
+                try:
+                    raw_bytes, image_format, media_type = await generate_codex_subscription_image(
+                        deps=ctx.deps,
+                        model_id=model_id,
+                        prompt=prompt,
+                        tool_settings=tool_settings,
+                        codex_model_spec=codex_model_spec,
+                    )
+                except CodexSubscriptionUnavailable as exc:
+                    return steer(ctx, str(exc))
+                except CodexImageGenerationError as exc:
+                    logger.warning("Codex subscription image generation failed: %s", exc)
+                    return steer(
+                        ctx,
+                        "Image generation failed (CodexImageGenerationError). "
+                        "Rephrase the prompt, or answer without an image.",
+                    )
+                stored = await store_generated(
+                    ctx, raw_bytes, filename=f"image.{image_format}", slot=slot
+                )
+                return GeneratedImage(
+                    filename=stored.filename,
+                    url=stored.url,
+                    media_type=media_type,
+                    prompt=prompt,
+                    workspace_path=stored.workspace_path,
+                ).model_dump_json()
+            assert api_key is not None
             model = MeteredModel(_build_image_model(model_id, api_key))
             agent: PydanticAgent[None, BinaryImage] = PydanticAgent(
                 model,

@@ -152,9 +152,8 @@ class ShippedAgentService:
         agent = await agent_repo.get_shipped_starter(self.db, organization_id=ctx.organization_id)
         if agent is not None:
             return agent
-        template = self._template(STARTER)
         return await agent_repo.get_by_slug(
-            self.db, slugify(template.name), organization_id=ctx.organization_id
+            self.db, agent_templates.STARTER_SLUG, organization_id=ctx.organization_id
         )
 
     async def starter(self, ctx: AuthContext) -> Agent:

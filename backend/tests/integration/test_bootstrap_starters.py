@@ -55,10 +55,10 @@ async def test_a_new_organization_gets_agenticos_alone_and_nothing_called_gettin
     await _resolve_starter_agents(db, ctx, None)
 
     agents = await _agents(db, ctx)
-    assert set(agents) == {"AgenticOS"}
+    assert set(agents) == {"Директор"}
     # Visible to the organization, not to the person who ran bootstrap alone.
-    assert agents["AgenticOS"].visibility == Visibility.ORG
-    assert agents["AgenticOS"].current_version_id is None
+    assert agents["Директор"].visibility == Visibility.ORG
+    assert agents["Директор"].current_version_id is None
 
 
 async def test_a_second_run_finds_agenticos_and_adds_nothing(db: AsyncSession) -> None:
@@ -88,6 +88,6 @@ async def test_with_a_model_the_starter_runs_on_it(
     await _resolve_starter_agents(db, ctx, profile.id)
 
     agents = await _agents(db, ctx)
-    assert "Architect" not in agents
-    starter = agents["AgenticOS"]
+    assert "Архитектор" not in agents
+    starter = agents["Директор"]
     assert starter.draft_spec["model_profile_id"] == str(profile.id)

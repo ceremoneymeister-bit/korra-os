@@ -446,7 +446,7 @@ class TestTheShippedAgenticOSAgent:
         template = agent_templates.get(agent_templates.STARTER_TEMPLATE)
 
         assert template is not None
-        assert template.name == "AgenticOS"
+        assert template.name == "KorraOS"
         assert template.avatar is not None
         assert template.avatar.read_bytes().startswith(b"\x89PNG")
 
@@ -785,7 +785,7 @@ async def test_starter_greeting_is_personal_without_lookups_or_consent() -> None
     assert "A greeting alone never authorizes creating" in instructions
     assert "without saving language settings, profile changes or memories" in instructions
     assert "conversation-only language request is not permission" in instructions
-    assert "**AgenticOS Table**" in instructions
+    assert "**KorraOS Table**" in instructions
     assert "person supplied it or a read verified it" in instructions
     assert "A news question alone does not authorize `propose_setup`" in instructions
     assert "A blocked call did not display a proposal card" in instructions
@@ -843,9 +843,9 @@ def test_the_starters_fixed_handle_is_the_one_it_installs_under():
     The starter is installed under the deployment's own name but keeps the
     template's slug, so the constants they hold must stay that slug.
     """
-    from app.services.agent_registry import slugify
+    from app.services.agent_registry import _template_slug
     from app.services.proactive import _thinker, facade
 
     starter = agent_templates.get(agent_templates.STARTER_TEMPLATE)
     assert starter is not None
-    assert slugify(starter.name) == _thinker.STARTER_SLUG == facade._STARTER_SLUG
+    assert _template_slug(starter) == _thinker.STARTER_SLUG == facade._STARTER_SLUG

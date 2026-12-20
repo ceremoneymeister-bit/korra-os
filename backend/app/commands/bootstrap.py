@@ -174,7 +174,7 @@ async def _bootstrap(
     if api_key is None:
         warning("  No API key given - add one under Settings → AI providers to run the agents.")
     else:
-        click.echo("  Open Chat and ask AgenticOS something.")
+        click.echo("  Open Chat and ask KorraOS something.")
 
 
 async def _resolve_mcp_mirror(db) -> None:
@@ -395,7 +395,7 @@ async def _resolve_starter_agents(db, ctx: AuthContext, profile_id: uuid.UUID | 
             f"Template {agent_templates.STARTER_TEMPLATE} is missing; no starter agent installed"
         )
         return
-    slug = slugify(template.name)
+    slug = agent_templates.STARTER_SLUG
     existing = await agent_repo.get_by_slug(db, slug, organization_id=ctx.organization_id)
     if existing is not None:
         if existing.current_version_id is not None:

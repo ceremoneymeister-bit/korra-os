@@ -29,6 +29,7 @@ class ImageGeneration(AbstractCapability[AgentDepsT]):
     # either is a key to rotate. `None` only on the preview and test paths that
     # build without a secret; a published agent always has one.
     api_key: str | None = field(default=None, repr=False)
+    codex_model_spec: Any = field(default=None, repr=False, compare=False)
     _toolset: AbstractToolset[Any] | None = field(
         default=None, init=False, repr=False, compare=False
     )
@@ -39,5 +40,6 @@ class ImageGeneration(AbstractCapability[AgentDepsT]):
                 model_id=self.model_id,
                 api_key=self.api_key,
                 tool_settings=self.tool_settings,
+                codex_model_spec=self.codex_model_spec,
             )
         return self._toolset

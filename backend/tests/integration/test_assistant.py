@@ -133,7 +133,7 @@ async def test_a_viewer_s_install_installs_it_and_a_model_publishes_it(
 
     waiting = await service.install(viewer)
     assert waiting.status == "needs_model"
-    assert waiting.name == "Architect"
+    assert waiting.name == "Архитектор"
     assert waiting.named_by_default
     # Every surface uses the ordinary generated face until an organization uploads a picture.
     assert waiting.avatar_url is None
@@ -411,7 +411,7 @@ async def test_an_agent_already_called_that_does_not_stop_it_existing(db: AsyncS
     state = await AssistantService(db).install(ctx)
 
     # The handle had to differ; the console still calls it the Architect.
-    assert state.name == "Architect (AgenticOS)"
+    assert state.name == "Архитектор (KORRA OS)"
     assert state.named_by_default
 
 

@@ -120,6 +120,17 @@ def image_providers() -> tuple[ImageProvider, ...]:
     providers: list[ImageProvider] = []
     for entry in CATALOG:
         spec = PROVIDERS.get(entry.provider)
+        if entry.prefix == "codex-subscription" and spec is not None and entry.models:
+            providers.append(
+                ImageProvider(
+                    provider=spec.id,
+                    name="ChatGPT / Codex (подписка)",
+                    prefix=entry.prefix,
+                    caller=entry.caller,
+                    models=entry.models,
+                )
+            )
+            continue
         if spec is None or not entry.models or not draws_images(entry.prefix):
             continue
         # The capability seals one `ApiKeySecret` and builds every provider with

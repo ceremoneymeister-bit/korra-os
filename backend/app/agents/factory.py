@@ -460,6 +460,7 @@ def build_agent(
         resources={
             **(resources or {}),
             MODEL_CONTEXT_WINDOW_RESOURCE: model_spec.context_length,
+            "codex_model_spec": model_spec,
             CONTEXT_GAUGE_RESOURCE: gauge,
             REMINDER_STATE_RESOURCE: reminder_state,
             # Whose media store this run offloads to, and under which thread's

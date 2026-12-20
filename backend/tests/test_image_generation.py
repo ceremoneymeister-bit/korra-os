@@ -125,11 +125,16 @@ def test_config_leaves_unset_settings_to_the_provider():
     # The default provider is OpenAI, which separates the model that calls the tool
     # from the one that draws - so its `model` is always handed over, and it is the
     # only kwarg an otherwise untouched config carries.
-    assert ImageGenerationConfig().to_tool_kwargs() == {"model": "gpt-image-2"}
+    assert ImageGenerationConfig().to_tool_kwargs() == {}
+    assert ImageGenerationConfig(
+        provider="openai", model="gpt-image-2"
+    ).to_tool_kwargs() == {"model": "gpt-image-2"}
     assert ImageGenerationConfig(
         provider="google", model="gemini-3-pro-image"
     ).to_tool_kwargs() == ({})
-    kwargs = ImageGenerationConfig(quality="high", size="1024x1024").to_tool_kwargs()
+    kwargs = ImageGenerationConfig(
+        provider="openai", model="gpt-image-2", quality="high", size="1024x1024"
+    ).to_tool_kwargs()
     assert kwargs == {"model": "gpt-image-2", "quality": "high", "size": "1024x1024"}
 
 
@@ -399,3 +404,63 @@ def _build_context(definition: Any, binding: CapabilityBinding, *, secret: Any) 
         resources={},
         secret=secret,
     )
+
+
+async def test_codex_subscription_generates_stores_and_meters_without_api_key(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    import base64
+    from types import SimpleNamespace
+    from unittest.mock import MagicMock
+
+    from app.agents.capabilities.image_generation import _codex as codex_mod
+
+    png_b64 = base64.b64encode(_IMAGE.data).decode()
+
+    class _FakeResp:
+        status_code = 200
+        text = ""
+
+        def json(self) -> dict[str, Any]:
+            return {
+                "data": [{"b64_json": png_b64}],
+                "usage": {"input_tokens": 11, "output_tokens": 250},
+            }
+
+    post_mock = AsyncMock(return_value=_FakeResp())
+    client_cm = MagicMock()
+    client_cm.__aenter__ = AsyncMock(return_value=SimpleNamespace(post=post_mock))
+    client_cm.__aexit__ = AsyncMock(return_value=False)
+    monkeypatch.setattr(codex_mod.httpx, "AsyncClient", lambda **_kw: client_cm)
+
+    spec = SimpleNamespace(
+        credential=SimpleNamespace(
+            provider="subscription_accounts",
+            base_url="http://subscription-gateway:8318/scopes/s1/v1",
+            secret=ApiKeySecret(api_key="gw-token"),
+        ),
+        model="account-6bc45b7bad3a922007cae8d1/gpt-6.2-sol",
+        fallbacks=[],
+    )
+    toolset = build_image_toolset(
+        model_id="codex-subscription:gpt-image-2.6",
+        api_key=None,
+        tool_settings={"aspect_ratio": "16:9"},
+        codex_model_spec=spec,
+    )
+    ledger = SpendLedger()
+    with metered_by(ledger):
+        result = await _generate(toolset, _ctx(uuid4()), prompt="Чертёж фасада")
+
+    image = parse_generated_image(result)
+    assert image is not None
+    assert image.url is not None
+    assert image.media_type == "image/png"
+    called_url = post_mock.await_args.args[0]
+    called_json = post_mock.await_args.kwargs["json"]
+    assert called_url == "http://subscription-gateway:8318/scopes/s1/v1/images/generations"
+    assert called_json["model"] == "account-6bc45b7bad3a922007cae8d1/gpt-image-2.6"
+    assert called_json["size"] == "1536x1024"
+    assert [(e.model_name, e.input_tokens, e.output_tokens) for e in ledger.entries] == [
+        ("gpt-image-2.6", 11, 250)
+    ]

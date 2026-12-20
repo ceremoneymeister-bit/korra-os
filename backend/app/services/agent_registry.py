@@ -1299,6 +1299,12 @@ def slugify(name: str) -> str:
     return f"{slug}-agent" if slug in ROOM_HANDLES else slug
 
 
+def _template_slug(template: agent_templates.AgentTemplate) -> str:
+    if template.key == agent_templates.STARTER_TEMPLATE:
+        return agent_templates.STARTER_SLUG
+    return slugify(template.name)
+
+
 def _window_of(profile: ModelProfile | None) -> int | None:
     """The context window this profile's model accepts, or `None`.
 
@@ -2060,9 +2066,11 @@ class AgentRegistryService:
         an operator gave this deployment rather than the product's. Every other
         template keeps the name it ships with.
         """
-        if template.key != agent_templates.STARTER_TEMPLATE:
-            return template.name
-        return await DeploymentSettingsService(self.db).app_name_or(template.name)
+        if template.key == agent_templates.STARTER_TEMPLATE:
+            brand = await DeploymentSettingsService(self.db).app_name_or(template.name)
+            if brand not in ("AgenticOS", "KorraOS", "KORRA OS"):
+                return brand
+        return template.display_name
 
     async def templates(self, ctx: AuthContext) -> AgentTemplateCatalog:
         """The shipped agent templates, with what this organization already has.
@@ -2086,7 +2094,7 @@ class AgentRegistryService:
                         AgentTemplateRead(
                             key=template.key,
                             name=names[template.key],
-                            slug=slugify(template.name),
+                            slug=_template_slug(template),
                             avatar_url=(
                                 "data:image/png;base64,"
                                 + b64encode(template.avatar.read_bytes()).decode("ascii")
@@ -2099,7 +2107,7 @@ class AgentRegistryService:
                             mcp=list(template.mcp),
                             attach=list(template.attach),
                             budget_usd=template.budget_usd,
-                            installed=slugify(template.name) in taken,
+                            installed=_template_slug(template) in taken,
                         )
                         for template in industry.templates
                     ],
@@ -2263,7 +2271,7 @@ class AgentRegistryService:
             unattended_approval=template.unattended_approval,
             starters=list(template.starters),
         )
-        agent = await self.create(ctx, spec, visibility=visibility, slug=slugify(template.name))
+        agent = await self.create(ctx, spec, visibility=visibility, slug=_template_slug(template))
         if key in ("general/agenticos", "general/platform-assistant"):
             from app.services.agent_defaults import baseline
 

@@ -159,7 +159,12 @@ class ImageGenerationConfig(BaseModel):
         # Every provider needs a key; this tells the Builder the chosen provider
         # *is* the key's purpose, so the picker offers only its keys (#2258).
         required_when=SecretCondition(
-            field="provider", equals=tuple(entry.provider for entry in image_providers())
+            field="provider",
+            equals=tuple(
+                entry.provider
+                for entry in image_providers()
+                if entry.prefix != "codex-subscription"
+            ),
         ),
     ),
 )
@@ -174,4 +179,5 @@ def _build(ctx: CapabilityBuildContext) -> ImageGeneration:
         model_id=resolved_model_id(config.provider, config.model),
         tool_settings=config.to_tool_kwargs(),
         api_key=api_key,
+        codex_model_spec=ctx.resources.get("codex_model_spec"),
     )

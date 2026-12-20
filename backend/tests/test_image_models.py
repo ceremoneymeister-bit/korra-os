@@ -31,7 +31,7 @@ def test_the_providers_the_sdk_supports_are_found():
     # The probe's whole point: `supported_native_tools()` is asked rather than a
     # list kept by hand. A probe that silently starts failing would leave the
     # picker empty, and this is what says so.
-    assert {entry.provider for entry in image_providers()} == {"openai", "google"}
+    assert {entry.provider for entry in image_providers()} == {"subscription_accounts", "openai", "google"}
 
 
 def test_openai_is_probed_as_responses_rather_than_as_chat():

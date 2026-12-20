@@ -41,7 +41,8 @@ from app.db.models.resource_grant import Visibility
 from app.repositories import agent_repo, credential_repo, member_repo
 from app.schemas.agent import SystemAgentCreate
 from app.services.access import AGENT, resolve_access
-from app.services.agent_registry import AgentRegistryService
+from app.services.agent_registry import AgentRegistryService, slugify
+from app.services.korra_agent_text import SYSTEM
 from app.services.authz import PrincipalService
 from app.services.model_profile import choosable_for_others
 
@@ -50,9 +51,10 @@ logger = logging.getLogger(__name__)
 
 def _seed_spec(definition: SystemAgentDef, *, model_profile_id: UUID | None) -> AgentSpec:
     """The spec a system agent is seeded with, on `model_profile_id` when there is one."""
+    name, description = SYSTEM.get(definition.key, (definition.name, definition.description))
     return AgentSpec(
-        name=definition.name,
-        description=definition.description,
+        name=name,
+        description=description,
         instructions=definition.instructions,
         model_profile_id=model_profile_id,
         model_settings=ModelSettingsSpec(temperature=definition.temperature),
@@ -156,6 +158,8 @@ class SystemAgentService:
             return
         drafted = AgentSpec.model_validate(agent.draft_spec)
         seeded = _seed_spec(definition, model_profile_id=None)
+        if drafted.description == definition.description:
+            seeded = seeded.model_copy(update={"description": definition.description})
         if drafted.model_dump() != seeded.model_copy(update={"name": drafted.name}).model_dump():
             return
         profile = await self._automatic_profile(organization_id)
@@ -339,7 +343,7 @@ class SystemAgentService:
         try:
             return await self._insert_as(ctx, spec, definition=definition)
         except AlreadyExistsError:
-            renamed = spec.model_copy(update={"name": f"{spec.name} (system)"})
+            renamed = spec.model_copy(update={"name": f"{spec.name} (системный)"})
             return await self._insert_as(ctx, renamed, definition=definition)
 
     async def _insert_as(
@@ -347,7 +351,8 @@ class SystemAgentService:
     ) -> Agent:
         async with self.db.begin_nested():
             agent = await self.registry.create(
-                ctx, spec, visibility=Visibility.ORG, pipeline_kind=definition.kind
+                ctx, spec, visibility=Visibility.ORG, pipeline_kind=definition.kind,
+                slug=slugify(definition.name + (" (system)" if spec.name.endswith(" (системный)") else "")),
             )
             return await agent_repo.update(
                 self.db,

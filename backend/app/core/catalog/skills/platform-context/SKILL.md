@@ -1,6 +1,6 @@
 ---
 name: platform-context
-description: "Decide what belongs in AgenticOS Context versus instructions, skills, memory, knowledge, Projects and Tasks. Design concise standing context, audience boundaries and a maintenance plan before attaching it to agents."
+description: "Decide what belongs in KorraOS Context versus instructions, skills, memory, knowledge, Projects and Tasks. Design concise standing context, audience boundaries and a maintenance plan before attaching it to agents."
 category: documentation
 ---
 

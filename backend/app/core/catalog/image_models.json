@@ -1,5 +1,36 @@
 [
   {
+    "provider": "subscription_accounts",
+    "prefix": "codex-subscription",
+    "models": [
+      {
+        "id": "gpt-image-2.6",
+        "name": "GPT Image 2.6",
+        "description": "Флагманская генерация изображений по подписке ChatGPT / Codex."
+      },
+      {
+        "id": "gpt-image-2.6-flare",
+        "name": "GPT Image 2.6 Flare",
+        "description": "Быстрая версия GPT Image 2.6 по подписке ChatGPT / Codex."
+      },
+      {
+        "id": "gpt-image-2.5-sunburst",
+        "name": "GPT Image 2.5 Sunburst",
+        "description": "Точная композиция и кириллица по подписке ChatGPT / Codex."
+      },
+      {
+        "id": "gpt-image-2.5-flare",
+        "name": "GPT Image 2.5 Flare",
+        "description": "Быстрые иллюстрации, иконки и эскизы по подписке ChatGPT / Codex."
+      },
+      {
+        "id": "gpt-image-1.5",
+        "name": "GPT Image 1.5",
+        "description": "Предыдущее поколение GPT Image по подписке ChatGPT / Codex."
+      }
+    ]
+  },
+  {
     "provider": "openai",
     "prefix": "openai-responses",
     "caller": "gpt-5.4",
