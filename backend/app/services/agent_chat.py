@@ -861,42 +861,6 @@ class ChatAgentRunner:
         # The prompt row a file's briefing was kept on, so a refused turn can take
         # it back: written before the input edge has read the prompt.
         briefed: tuple[UUID, UUID] | None = None
-        if attachments:
-            can_parse = prepared.spec.skip_document_text_companions or (
-                prepared.workspace is not None and prepared.workspace.parses_documents
-            )
-            router = AttachmentRouter(
-                prepared.workspace.workspace if prepared.workspace is not None else None,
-                can_parse=can_parse,
-                # Screened before a file is written, not only once the run starts
-                # (#2559): a refused file must not outlive its turn.
-                screen=input_edge,
-            )
-            # Read the way this agent reads documents (#3986); the rows stay as stored.
-            read = await turn_files(
-                attachments,
-                organization_id=prepared.run.organization_id,
-                spec=prepared.spec,
-                reads_originals=can_parse and prepared.workspace is not None,
-            )
-            user_input = await router.build_prompt(_as_text(user_input), read)
-            briefing = (
-                scrubbed(router.context)
-                if router.context and prepared.deps.redacts_question_secrets
-                else router.context
-            )
-            replay_attachments = briefing or None
-            # Kept on the prompt's row so the next turn's history still carries
-            # the file - it is otherwise in this one request and nowhere else.
-            if briefing and prompt_message_id is not None and conversation_id is not None:
-                await conversation_repo.set_attachment_context(
-                    self.db,
-                    message_id=prompt_message_id,
-                    conversation_id=conversation_id,
-                    context=briefing,
-                )
-                briefed = (prompt_message_id, conversation_id)
-
         status = RunStatus.FAILED
         error: str | None = None
         paused: PausedRunState | None = None
@@ -913,22 +877,64 @@ class ChatAgentRunner:
         # exception when `run` is awaited from inside one, which would suppress a
         # real persistence failure on a run that itself succeeded.
         finished_cleanly = False
-        # The transaction ends before the model is asked anything - the same
-        # boundary `AgentRunnerService._run` sets, and for its reasons (#12).
-        model_content = screened_copy(replay_prompt, replay_attachments, input_edge)
-        if (
-            model_content is not None
-            and prompt_message_id is not None
-            and conversation_id is not None
-        ):
-            await conversation_repo.set_model_content(
-                self.db,
-                message_id=prompt_message_id,
-                conversation_id=conversation_id,
-                content=model_content,
-            )
         with run_span(prepared.run.id, prepared.built.agent.instrument):
             try:
+                if attachments:
+                    can_parse = prepared.spec.skip_document_text_companions or (
+                        prepared.workspace is not None and prepared.workspace.parses_documents
+                    )
+                    router = AttachmentRouter(
+                        prepared.workspace.workspace if prepared.workspace is not None else None,
+                        can_parse=can_parse,
+                        # Screened before a file is written, not only once the run starts
+                        # (#2559): a refused file must not outlive its turn.
+                        screen=input_edge,
+                    )
+                    # Read the way this agent reads documents (#3986); the rows stay as stored.
+                    read = await turn_files(
+                        attachments,
+                        organization_id=prepared.run.organization_id,
+                        spec=prepared.spec,
+                        reads_originals=can_parse and prepared.workspace is not None,
+                    )
+                    # KORRA: publish the mount under the run's lifecycle.
+                    if getattr(prepared.workspace, "filesystem_binding_id", None) is not None:
+                        await self.db.commit()
+                        async with run_heartbeat(prepared.run.id):
+                            user_input = await router.build_prompt(_as_text(user_input), read)
+                    else:
+                        user_input = await router.build_prompt(_as_text(user_input), read)
+                    briefing = (
+                        scrubbed(router.context)
+                        if router.context and prepared.deps.redacts_question_secrets
+                        else router.context
+                    )
+                    replay_attachments = briefing or None
+                    # Kept on the prompt's row so the next turn's history still carries
+                    # the file - it is otherwise in this one request and nowhere else.
+                    if briefing and prompt_message_id is not None and conversation_id is not None:
+                        await conversation_repo.set_attachment_context(
+                            self.db,
+                            message_id=prompt_message_id,
+                            conversation_id=conversation_id,
+                            context=briefing,
+                        )
+                        briefed = (prompt_message_id, conversation_id)
+
+                # The transaction ends before the model is asked anything - the same
+                # boundary `AgentRunnerService._run` sets, and for its reasons (#12).
+                model_content = screened_copy(replay_prompt, replay_attachments, input_edge)
+                if (
+                    model_content is not None
+                    and prompt_message_id is not None
+                    and conversation_id is not None
+                ):
+                    await conversation_repo.set_model_content(
+                        self.db,
+                        message_id=prompt_message_id,
+                        conversation_id=conversation_id,
+                        content=model_content,
+                    )
                 message_history = await ConversationService(self.db).history_for_provenance(
                     message_history, prepared.history_provenance
                 )

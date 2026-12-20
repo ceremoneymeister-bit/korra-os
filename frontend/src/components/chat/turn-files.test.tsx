@@ -203,3 +203,23 @@ it("keeps cloud links on their historical origin after switching to local work",
     "index.html",
   );
 });
+
+it("hides /tmp scratch writes from non-coding write_file calls while keeping deliverables", () => {
+  const msg: ChatMessage = {
+    id: "m-scratch",
+    role: "assistant",
+    content: "Готово",
+    timestamp: new Date(),
+    conversationId: "c1",
+    fileSource: { kind: "conversation", id: "c1" },
+    toolCalls: [
+      { id: "w1", name: "write_file", args: { path: "/tmp/v.py" }, status: "completed", result: "ok" },
+      { id: "w2", name: "write_file", args: { path: "tmp/calc.py" }, status: "completed", result: "ok" },
+      { id: "w3", name: "write_file", args: { path: "/workspace/ВОР_Склад2.xlsx" }, status: "completed", result: "ok" },
+    ],
+  };
+  render(<TurnFiles message={msg} />);
+  expect(screen.queryByText(/v\.py/)).toBeNull();
+  expect(screen.queryByText(/calc\.py/)).toBeNull();
+  expect(screen.getByRole("button", { name: "ВОР_Склад2.xlsx" })).toBeVisible();
+});

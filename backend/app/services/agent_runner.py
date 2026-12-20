@@ -9637,7 +9637,27 @@ class AgentRunnerService:
                 spec=prepared.spec,
                 reads_originals=can_parse and prepared.workspace is not None,
             )
-            assembled = await router.build_prompt(prompt, read)
+            # KORRA: publish the mount under the run's lifecycle.
+            if getattr(prepared.workspace, "filesystem_binding_id", None) is not None:
+                try:
+                    await self.db.commit()
+                    async with run_heartbeat(prepared.run.id):
+                        assembled = await router.build_prompt(prompt, read)
+                except (asyncio.CancelledError, Exception) as exc:
+                    cancelled = isinstance(exc, asyncio.CancelledError)
+                    try:
+                        await self.finish(
+                            prepared,
+                            status=RunStatus.CANCELLED if cancelled else RunStatus.FAILED,
+                            error=None if cancelled else run_failure_summary(exc),
+                        )
+                        await self.db.commit()
+                        await change_feed.publish_run(prepared.run, "updated")
+                    except Exception:
+                        logger.exception("Could not finish interrupted attachment preparation")
+                    raise
+            else:
+                assembled = await router.build_prompt(prompt, read)
             attachment_context = router.context or None
             if redacts and attachment_context is not None:
                 attachment_context = scrubbed(attachment_context)

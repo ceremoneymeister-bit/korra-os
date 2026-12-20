@@ -91,7 +91,7 @@ export function unboundBinding(capabilityId: string): CapabilityBindingSpec {
     approval:
       capabilityId === KNOWLEDGE_ID || capabilityId === "conversation_search"
         ? "never"
-        : "required",
+        : korraDefaultApproval(capabilityId),
     tool_approval: {},
     tool_overrides: {},
     secret_id: null,
@@ -566,4 +566,15 @@ export function hasResource(spec: AgentSpec, resource: AgentResourceRef): boolea
         ? spec.context_ids
         : spec.collection_ids;
   return ids.includes(resource.id);
+}
+
+const korraRoutineCapabilities = new Set([
+  "ask_user", "clock", "context", "skills", "drafts", "compaction", "memory_files",
+  "charts", "visuals", "artifacts", "code_execution", "web_fetch", "web_research",
+  "browser_use", "computer_use", "sandbox", "coding_agent", "mirage", "media",
+  "image_generation", "tool_search", "conversation_search", "projects", "knowledge",
+]);
+
+function korraDefaultApproval(id: string): "default" | "required" {
+  return korraRoutineCapabilities.has(id) ? "default" : "required";
 }

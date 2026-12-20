@@ -357,3 +357,39 @@ it.each(["present_project_file", "agenticos_present_project_file"])(
     expect(screen.getAllByText("presented:Quotes/proposal.xlsx")).toHaveLength(1);
   },
 );
+
+it("hides scratch scripts, configs and temp paths from answer cards while keeping deliverables and explicit present_file", () => {
+  const presentedScript = JSON.stringify({
+    presented_file: {
+      origin: { kind: "agent", workspace_id: "w-1" },
+      path: "export_tool.py",
+      name: "export_tool.py",
+      size: 42,
+    },
+    note: "requested script",
+  });
+  render(
+    <TurnProducedOutputs
+      calls={[
+        call("write_file", "written", { id: "w1", args: { path: "rd/find_more.py" } }),
+        call("edit_file", "edited", { id: "w2", args: { path: "rd/verify3.py" } }),
+        call("write_file", "written", { id: "w3", args: { path: "rd/v4/roof.json" } }),
+        call("write_file", "written", { id: "w4", args: { path: "tmp/draft.md" } }),
+        call("write_file", "written", { id: "w5", args: { path: "/tmp/scratch.html" } }),
+        call("write_file", "written", { id: "w6", args: { path: ".cache/preview.pdf" } }),
+        call("write_file", "written", { id: "w7", args: { path: "~$ИТОГО Родники.xlsx" } }),
+        call("write_file", "written", { id: "w8", args: { path: "КП Стройвек 15%.XLSX" } }),
+        call("present_file", presentedScript, { id: "p1" }),
+      ]}
+    />,
+  );
+  expect(screen.queryByText("rd/find_more.py")).not.toBeInTheDocument();
+  expect(screen.queryByText("rd/verify3.py")).not.toBeInTheDocument();
+  expect(screen.queryByText("rd/v4/roof.json")).not.toBeInTheDocument();
+  expect(screen.queryByText("tmp/draft.md")).not.toBeInTheDocument();
+  expect(screen.queryByText("/tmp/scratch.html")).not.toBeInTheDocument();
+  expect(screen.queryByText(".cache/preview.pdf")).not.toBeInTheDocument();
+  expect(screen.queryByText("~$ИТОГО Родники.xlsx")).not.toBeInTheDocument();
+  expect(screen.getByText("КП Стройвек 15%.XLSX")).toBeVisible();
+  expect(screen.getByText("presented:export_tool.py")).toBeVisible();
+});

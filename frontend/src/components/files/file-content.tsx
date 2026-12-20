@@ -1,8 +1,11 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 
 import { FileBytesView, FileTextView, FileUnavailable } from "./file-render";
+import { XlsxWorkbookView } from "./xlsx-workbook-view";
+import { isPreviewableXlsxName, parseXlsxWorkbook } from "@/lib/xlsx-preview";
 import { Skeleton } from "@/components/ui";
 import { useFileActions, useFileBytes, useFileText } from "@/hooks";
 import type { FileAccess } from "@/lib/file-access";
@@ -35,6 +38,8 @@ export function FileContent({
 }: FileContentProps) {
   if (readsAsText(kind))
     return <TextBody access={access} kind={kind} name={name} asSource={asSource} bare={bare} />;
+  if (kind === "spreadsheet" && isPreviewableXlsxName(name))
+    return <XlsxBody access={access} bare={bare} />;
   return <BytesBody access={access} name={name} />;
 }
 
@@ -60,6 +65,28 @@ function TextBody({ access, kind, name, asSource, bare }: Required<FileContentPr
       )}
     </div>
   );
+}
+
+function XlsxBody({ access, bare }: { access: FileAccess; bare: boolean }) {
+  const t = useTranslations("files");
+  const { download, error: actionError } = useFileActions(access);
+  const {
+    data: workbook = null,
+    isLoading,
+    error,
+  } = useQuery({
+    queryKey: [...access.bytesKey, "xlsx-workbook"],
+    queryFn: async () => parseXlsxWorkbook(await access.readBytes()),
+    retry: false,
+  });
+
+  if (isLoading) return <FileContentLoading />;
+  if (error !== null) {
+    const reason =
+      error instanceof Error && error.message.trim() !== "" ? error.message : t("servedAsFile");
+    return <FileUnavailable reason={reason} onDownload={download} error={actionError} />;
+  }
+  return workbook === null ? null : <XlsxWorkbookView workbook={workbook} bare={bare} />;
 }
 
 function BytesBody({ access, name }: { access: FileAccess; name: string }) {

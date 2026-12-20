@@ -9,6 +9,7 @@ import { toolCallsOf } from "@/lib/chat-sources";
 import { basename, pathArg } from "@/lib/tool-steps";
 import { toolLookupName } from "@/lib/tool-identity";
 import { codingChangeIdsOf, filesChangedOf } from "@/lib/turn-extras";
+import { isDeliverableWorkspaceWrite } from "./turn-produced-outputs";
 import { workspaceFileAccess, type FileSource } from "@/lib/workspace-files";
 import type { ChatMessage } from "@/types/chat";
 import type { ToolCall } from "@/types";
@@ -21,7 +22,8 @@ export function TurnFiles({ message }: { message: ChatMessage }) {
   const ids = codingChangeIdsOf(calls);
   if (ids.length > 0) return <TaskFileLinks calls={calls} ids={ids} source={source} />;
   const carded = cardedWrites(message, calls);
-  const paths = filesChangedOf(calls).filter((path) => !carded.has(path));
+  const hasCodingHarness = (calls ?? []).some((c) => ["run_coding_agent", "run_acp_agent"].includes(c.name));
+  const paths = filesChangedOf(calls).filter((path) => !carded.has(path) && (hasCodingHarness || isDeliverableWorkspaceWrite(path)));
   if (paths.length === 0) return null;
   return <FileLinks paths={paths} source={source} />;
 }
@@ -56,7 +58,12 @@ function TaskFileLinks({
 }
 
 function workspacePath(source: FileSource, path: string): string | null {
-  if (source.kind !== "local") return path;
+  if (source.kind !== "local") {
+    const clean = path.trim().replaceAll("\\", "/");
+    if (clean.startsWith("/workspace/")) return clean.slice("/workspace/".length);
+    if (clean.startsWith("/")) return null;
+    return clean;
+  }
   const normalized = path.replaceAll("\\", "/");
   const root = source.root.replaceAll("\\", "/").replace(/\/$/, "");
   let relative = normalized;

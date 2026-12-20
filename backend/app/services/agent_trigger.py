@@ -4389,17 +4389,21 @@ class AgentTriggerService:
         conversation_id = trigger.delivery_conversation_id
         if trigger.answer_to != "conversation" or conversation_id is None:
             return False
-        answer = next(
+        # Inbox findings share a run id with its report but belong to a different
+        # conversation. Only the latest assistant turn in this run's chat can be posted.
+        page = await conversation_repo.get_messages_by_run(self.db, run.id, newest=True, limit=20)
+        answer = max(
             (
                 message
-                for message in await conversation_repo.get_messages_by_run(
-                    self.db, run.id, newest=True, limit=20
-                )
-                if message.role == "assistant" and not message.guardrail_refused
+                for message in page
+                if message.role == "assistant"
+                and message.conversation_id == run.conversation_id
+                and message.run_id == run.id
             ),
-            None,
+            key=lambda message: message.ordinal,
+            default=None,
         )
-        if answer is None:
+        if answer is None or answer.guardrail_refused or not (answer.content or "").strip():
             return False
         session = await channel_session_repo.get_for_conversation(self.db, conversation_id)
         if session is None or session.chat_type != "private":

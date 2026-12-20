@@ -27,7 +27,8 @@ import { OPERATOR_PLAN_TOOL, readOperatorPlan } from "@/lib/operator-plan";
 import { cn } from "@/lib/utils";
 import type { ActionRequest, ReviewConfig, Decision, PendingApproval } from "@/types";
 import { Perm } from "@/types/permissions";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { korraSummary } from "@/lib/korra-approval";
 
 interface ToolApprovalDialogProps {
   savedDecisions?: PendingApproval["savedDecisions"];
@@ -77,6 +78,7 @@ export function ToolApprovalDialog({
   disabled = false,
   mayRemember = false,
 }: ToolApprovalDialogProps) {
+  const locale = useLocale();
   const t = useTranslations("chat");
   const feedback = useTranslations("approvalFeedback");
   const tTools = useTranslations("chat.tools");
@@ -151,7 +153,7 @@ export function ToolApprovalDialog({
             // it was parked as the person the run acts for; else the one telling argument.
             const summary =
               draft === null
-                ? (approvalSummary(
+                ? ((locale === "ru" ? korraSummary(action.tool_name, args) : null) ?? approvalSummary(
                     action.capability_tool_id,
                     action.context,
                     tTools,

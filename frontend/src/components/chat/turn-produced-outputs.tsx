@@ -38,6 +38,53 @@ const PRESENT_TOOLS = new Set([
   "agenticos_present_project_file",
 ]);
 
+const DELIVERABLE_WRITE_SUFFIXES = new Set([
+  "md", "markdown", "mdx",
+  "html", "htm",
+  "csv", "tsv",
+  "txt",
+  "svg",
+  "pdf",
+  "xlsx", "xls", "ods",
+  "docx", "doc", "odt", "rtf", "pptx", "odp", "epub",
+  "png", "jpg", "jpeg", "gif", "webp", "bmp", "avif", "tiff", "tif",
+  "mp4", "webm", "mov", "m4v", "ogv", "mkv",
+  "mp3", "wav", "ogg", "oga", "m4a", "flac", "opus", "aac", "weba",
+  "zip", "tar", "gz", "tgz", "bz2", "xz", "rar", "7z",
+]);
+
+const SCRATCH_PATH_SEGMENTS = new Set(["tmp", "temp", "__pycache__", "node_modules"]);
+
+export function isDeliverableWorkspaceWrite(rawPath: string): boolean {
+  let normalized = rawPath.trim().replace(/\\/g, "/");
+  if (!normalized || normalized.startsWith("/tmp/") || normalized.startsWith("/var/tmp/")) {
+    return false;
+  }
+  if (normalized.startsWith("/workspace/")) {
+    normalized = normalized.slice("/workspace/".length);
+  } else if (normalized.startsWith("./")) {
+    normalized = normalized.slice(2);
+  }
+  if (!normalized || normalized.startsWith("/")) return false;
+  const parts = normalized.split("/");
+  for (const part of parts) {
+    if (
+      !part ||
+      part === "." ||
+      part === ".." ||
+      part.startsWith(".") ||
+      SCRATCH_PATH_SEGMENTS.has(part.toLowerCase())
+    ) {
+      return false;
+    }
+  }
+  const name = parts[parts.length - 1]!;
+  if (name.startsWith("~$")) return false;
+  const dot = name.lastIndexOf(".");
+  if (dot <= 0) return false;
+  return DELIVERABLE_WRITE_SUFFIXES.has(name.slice(dot + 1).toLowerCase());
+}
+
 const WORKSPACE_WRITES = new Set(["write_file", "edit_file"]);
 
 /** The tools spell one file `page.html` and `./page.html`. */
@@ -88,7 +135,7 @@ export function producedCalls(calls: readonly ToolCall[]): ToolCall[] {
     if (WORKSPACE_WRITES.has(toolLookupName(call))) {
       if (failedWorkspaceWrite(call.result)) return false;
       const path = pathArg(call.args);
-      if (path === null || files.has(path) || apps.has(samePath(path))) return false;
+      if (path === null || !isDeliverableWorkspaceWrite(path) || files.has(path) || apps.has(samePath(path))) return false;
       files.add(path);
     }
     if (PRESENT_TOOLS.has(toolLookupName(call))) {

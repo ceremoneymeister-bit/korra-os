@@ -88,7 +88,7 @@ describe("withCapability", () => {
       id: "charts",
       enabled: true,
       secret_id: null,
-      approval: "required",
+      approval: "default",
     });
   });
 
@@ -158,7 +158,7 @@ describe("withCapabilitySettings", () => {
 describe("enableMcpToolSearch", () => {
   it("adds an enabled Tool search binding configured to defer MCP tools", () => {
     expect(enableMcpToolSearch([])).toEqual([
-      binding("tool_search", { config: { defer_mcp_servers: true }, approval: "required" }),
+      binding("tool_search", { config: { defer_mcp_servers: true }, approval: "default" }),
     ]);
   });
 

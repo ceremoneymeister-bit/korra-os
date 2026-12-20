@@ -10,6 +10,7 @@ import { MarkdownContent } from "@/components/chat/markdown-content";
 import { TableCallReadout } from "@/components/chat/tool-results/table-call";
 import { BrandIcon, isBrandName } from "@/components/icons/brand-icon";
 import { Monogram } from "@/components/icons/monogram";
+import { korraField } from "@/lib/korra-approval";
 import { destinationArgs, quotedPrice, serviceAction, spokenArgs } from "@/lib/approval-view";
 import { writtenOut } from "@/lib/hidden-characters";
 import { Badge } from "@/components/ui/badge";
@@ -131,6 +132,7 @@ function Fields({
   nested?: boolean;
   channelMessage?: boolean;
 }) {
+  const locale = useLocale();
   const t = useTranslations("pages.runs");
   return (
     <dl className={cn("divide-border/60 divide-y text-sm", !nested && "rounded-lg border px-3")}>
@@ -152,7 +154,7 @@ function Fields({
               )}
             >
               <dt className="text-muted-foreground text-xs leading-5 font-medium">
-                {name === "reason" ? t("approvalAgentSays") : titleWords(name)}
+                {name === "reason" ? t("approvalAgentSays") : korraField(name, locale, titleWords)}
               </dt>
               <dd
                 className={cn(
@@ -231,7 +233,7 @@ export function ApprovalDetails({
           {destinations.map(([name, value]) => (
             <div key={name} className="grid gap-x-2 @sm:grid-cols-[7rem_minmax(0,1fr)]">
               <dt className="text-muted-foreground text-xs leading-5 font-medium">
-                {name.split(".").map(titleWords).join(" › ")}
+                {name.split(".").map((field) => korraField(field, locale, titleWords)).join(" › ")}
               </dt>
               <dd className="min-w-0">
                 <Literal text={value} />

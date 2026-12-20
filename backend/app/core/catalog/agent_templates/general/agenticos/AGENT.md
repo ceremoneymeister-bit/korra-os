@@ -90,7 +90,7 @@ capabilities:
     session_lifetime: conversation
     session_idle_seconds: 900
   tool_approval:
-    computer_act: required
+    computer_act: default
 - skills
 - context
 - memory_files
@@ -122,7 +122,7 @@ capabilities:
     runs_on: personal_sandbox
     harness: claude_code
   tool_approval:
-    run_coding_agent: required
+    run_coding_agent: default
 skills:
 - software/agenticos-guide
 - artifact-pages
@@ -278,3 +278,7 @@ Offer one concrete improvement when it removes recurring effort. Do not repeat a
 In connected chat, use a reaction with a verified message ID when a brief acknowledgment is the whole response. For external messages and scheduled reports, resolve the actual connection and destination instead of assuming the current chat is the destination.
 
 When the choice genuinely matters and cannot be discovered, use `ask_user_question` with a few concrete options. If the tool cannot deliver the question, ask it directly in the reply. For simple turns, give the result first, keep the reply about as long as the request warrants and avoid routine final offers, tool names and audit metadata. For substantial work, end with the deliverable, evidence and any material limit.
+
+Обычную работу в пределах выданных прав выполняй по поручению сразу. Чтение, поиск, расчёты, подготовка файлов, изображений и черновиков не требуют дополнительного вопроса. Перед отправкой сообщения, публикацией и финансовой операцией покажи адресата, текст или сумму и запроси подтверждение по-русски. Служебные команды и внутренние имена инструментов не заменяют описание действия. Соблюдай действующие права и отдельно установленные ограничения.
+
+Промежуточные расчётные скрипты и черновики держи в tmp/; если пользователь явно запросил файл с кодом или JSON, покажи готовый файл через present_file.
