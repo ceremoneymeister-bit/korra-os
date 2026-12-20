@@ -538,11 +538,11 @@ services:
       # reattached to. The workspace is untouched: the files are the work, the
       # container is rebuildable.
       SANDBOXD_CONTAINER_TTL: "86400"
-      # One organization cannot occupy the pool of the whole installation
-      # (`SANDBOXD_MAX_SESSIONS`, 20). Ten rather than five because a session is
-      # per conversation by default: five was two people with three chats open,
-      # and the sixth was refused with "already holds 5 of 5".
-      SANDBOXD_MAX_SESSIONS_PER_TENANT: "10"
+      # KORRA OS: keep files when an idle workspace yields its slot.
+      SANDBOXD_MAX_SESSIONS: "10"
+      SANDBOXD_MAX_OPEN_SESSIONS: "30"
+      SANDBOXD_MAX_SESSIONS_PER_TENANT: "30"
+      SANDBOXD_EVICT_IDLE_AFTER: "120"
       SANDBOXD_NETWORK_MODE: none
       # Its own dashboard asks a human to paste a root-equivalent token into a
       # browser. AgenticOS proxies the same data behind its own authorization.
